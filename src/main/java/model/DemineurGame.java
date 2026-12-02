@@ -56,9 +56,9 @@ public class DemineurGame implements Game {
 		}
 	}
 	private boolean estAdjacenteAuJoueur(int ligne, int colonne) {
-		int distanceLigne = Math.abs(ligne - joueurLigne);
-		int distanceColonne = Math.abs(colonne - joueurColonne);
-		return distanceLigne + distanceColonne == 1;
+		int dl = Math.abs(ligne - joueurLigne);
+		int dc = Math.abs(colonne - joueurColonne);
+		return dl <= 1 && dc <= 1 && (dl + dc > 0);
 	}
 	private void deplacerJoueur(int dl, int dc) {
 		int nouvelleLigne = joueurLigne + dl;
@@ -74,6 +74,8 @@ public class DemineurGame implements Game {
 		joueurColonne = nouvelleColonne;
 		hero.setRow(joueurLigne);
 		hero.setColumn(joueurColonne);
+		curseurLigne = joueurLigne;
+    	curseurColonne = joueurColonne;
 	}
 	public DemineurGame(int lignes, int colonnes, int nbMines) {
 		this.lignes = lignes;
@@ -206,25 +208,20 @@ public class DemineurGame implements Game {
 	}
 
 	private void decouvrir(int l, int c) {
-		if (l < 0 || l >= lignes || c < 0 || c >= colonnes) return;
-
+		if (!isDefined(l, c)) return;
 		Case cible = grille[l][c];
-		if (cible.getDrapeau()) return; // AJOUT : une case avec drapeau ne se révèle pas
+		if (cible.getDecouvert() || cible.getDrapeau()) return;
 		if (cible instanceof CaseMinee) {
-			declencherDefaite(l, c); // MODIF : remplace this.setIsOver()
+			declencherDefaite(l, c);
+			return;
 		}
-		else {
-			if (cible.getDecouvert() || cible.getDrapeau()) return;
-
-			chronometre.demarrer();
-
-			cible.setDecouvert();
-
-			if (cible instanceof CaseLibre && ((CaseLibre) cible).getNMines() == 0) {
-				for (int dl = -1; dl <= 1; dl++) {
-					for (int dc = -1; dc <= 1; dc++) {
-						if (dl != 0 || dc != 0) decouvrir(l + dl, c + dc);
-					}
+		chronometre.demarrer();
+		cible.setDecouvert();
+		if (cible instanceof CaseLibre && ((CaseLibre) cible).getNMines() == 0) {
+			for (int dl = -1; dl <= 1; dl++) {
+				for (int dc = -1; dc <= 1; dc++) {
+					if (dl == 0 && dc == 0) continue;
+					decouvrir(l + dl, c + dc);
 				}
 			}
 		}
@@ -320,10 +317,10 @@ public class DemineurGame implements Game {
 }
 
 		switch (cmd) {
-			case UP:    if (curseurLigne > 0) curseurLigne--; break;
-			case DOWN:  if (curseurLigne < lignes - 1) curseurLigne++; break;
-			case LEFT:  if (curseurColonne > 0) curseurColonne--; break;
-			case RIGHT: if (curseurColonne < colonnes - 1) curseurColonne++; break;
+			case UP:    if (curseurLigne > Math.max(0,joueurLigne-1)) curseurLigne--; break;
+			case DOWN:  if (curseurLigne < Math.min(lignes-1,joueurLigne+1)) curseurLigne++; break;
+			case LEFT:  if (curseurColonne > Math.max(0,joueurColonne-1)) curseurColonne--; break;
+			case RIGHT: if (curseurColonne < Math.min(colonnes-1,joueurColonne+1)) curseurColonne++; break;
 			case Z: deplacerJoueur(-1, 0); break;
 			case S: deplacerJoueur(1, 0); break;
 			case Q: deplacerJoueur(0, -1); break;
@@ -337,12 +334,6 @@ public class DemineurGame implements Game {
 					Case cible2 = grille[curseurLigne][curseurColonne];
 					if (!cible2.getDecouvert() && !cible2.getDrapeau()) {
 						decouvrir(curseurLigne, curseurColonne);
-						if (!isOver && !isWon && cible2.getDecouvert()) {
-							joueurLigne = curseurLigne;
-							joueurColonne = curseurColonne;
-							hero.setRow(joueurLigne);
-							hero.setColumn(joueurColonne);
-						}
 					}
 				}
 				if (moderateur && !isOver) toutDecouvrirSaufMines();
