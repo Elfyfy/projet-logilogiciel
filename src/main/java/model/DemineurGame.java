@@ -1,6 +1,8 @@
 package model;
 
 import java.util.Random;
+import java.util.ArrayList;
+import java.util.Collections;
 
 import engine.Cmd;
 import engine.Game;
@@ -16,7 +18,10 @@ public class DemineurGame implements Game {
 	private int joueurLigne;
 	private int joueurColonne;
 	private int nbMines; 
-	private Chronometre chronometre; // MODIF : créé dans initialiser()
+	private static final int NB_ECROUS = 10;
+	private boolean[][] ecrous;
+	private int nbEcrousRecuperes = 0;
+	private Chronometre chronometre; 
 	private Bomb[] bombes;
 	private boolean isOver;
 	private Character hero;
@@ -76,12 +81,39 @@ public class DemineurGame implements Game {
 		hero.setColumn(joueurColonne);
 		curseurLigne = joueurLigne;
     	curseurColonne = joueurColonne;
+		ramasserEcrou(joueurLigne, joueurColonne);
 	}
 	public DemineurGame(int lignes, int colonnes, int nbMines) {
 		this.lignes = lignes;
 		this.colonnes = colonnes;
 		this.nbMines = nbMines;
 		initialiser(); // MODIF : tout le reste est déplacé dans initialiser()
+	}
+
+	private void placerEcrous() {
+		ArrayList<int[]> positions = new ArrayList<>();
+		for (int l = 0; l < lignes; l++) {
+			for (int c = 0; c < colonnes; c++) {
+				if (grille[l][c] instanceof CaseLibre
+						&& (l != joueurLigne || c != joueurColonne)) {
+					positions.add(new int[]{l, c});
+				}
+			}
+		}
+		Collections.shuffle(positions);
+		int nombre = Math.min(NB_ECROUS, positions.size());
+		for (int i = 0; i < nombre; i++) {
+			int l = positions.get(i)[0];
+			int c = positions.get(i)[1];
+			ecrous[l][c] = true;
+		}
+	}
+
+	private void ramasserEcrou(int l, int c) {
+		if (ecrous[l][c]) {
+			ecrous[l][c] = false;
+			nbEcrousRecuperes++;
+		}
 	}
 
 	// AJOUT : (ré)initialise la partie, utilisée au démarrage et pour rejouer
@@ -95,16 +127,19 @@ public class DemineurGame implements Game {
 		this.bombes = new Bomb[1];
 		this.bombes[0] = new Bomb(lignes,colonnes,null,1,null);
 		this.isOver = false;
-		this.isWon = false;       // AJOUT
-		this.retourMenu = false;  // AJOUT
+		this.isWon = false;      
+		this.retourMenu = false;  
 		Sprite[] sprites = new Sprite[1];
 		this.hero = new Character(joueurLigne, joueurColonne, sprites);
 		this.niveauSuivant = false;
+		this.ecrous = new boolean[lignes][colonnes];
+		this.nbEcrousRecuperes = 0;
 
 		placerMines(nbMines, joueurLigne, joueurColonne);//pt de départ du joueur.euse
 		creerCasesLibres();
 		calculerVoisines();
 		initialiserDepart();
+		placerEcrous();
 	}
 
 	// AJOUT
@@ -285,7 +320,6 @@ public class DemineurGame implements Game {
 	public Character getHero() {return this.hero;}
 	public int getJoueurLigne() {return joueurLigne;}
 	public int getJoueurColonne() {return joueurColonne;}
-	// AJOUT
 	public long getTempsDefaite() { return tempsDefaite; }
 	public int getLigneExplosion() { return ligneExplosion; }
 	public int getColonneExplosion() { return colonneExplosion; }
@@ -294,6 +328,8 @@ public class DemineurGame implements Game {
 	public boolean getRetourMenu() { return retourMenu; }
 	public boolean getNiveauSuivant() { return niveauSuivant; }
 	public boolean getNiveauSuivantPossible() { return niveauSuivantPossible; }
+	public boolean aEcrou(int l, int c) {return ecrous[l][c];}
+	public int getNbEcrousRecuperes() {return nbEcrousRecuperes;}
 	public void setNiveauSuivantPossible(boolean b) { this.niveauSuivantPossible = b; }
 	public boolean getNiveauSeul() { return niveauSeul; }
 	public void setNiveauSeul(boolean b) { this.niveauSeul = b; }

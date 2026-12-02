@@ -86,13 +86,14 @@ public class DemineurPainter implements GamePainter {
 		String temps = jeu.getChronometre().getTempsFormate();
 		crayon.drawString("Temps : " + temps, 10, 23);
 
-		// Compteur de plots à droite
-		String drapeaux = "Plots : " + jeu.getNbDrapeaux()
-				+ "/" + jeu.getNbMines();
+		// Compteur de plots et d'écrous à droite
+		String infos = "Plots : " + jeu.getNbDrapeaux()
+				+ "/" + jeu.getNbMines()
+				+ "   Ecrous : " + jeu.getNbEcrousRecuperes();
 
-		int largeurTexte = crayon.getFontMetrics().stringWidth(drapeaux);
+		int largeurTexte = crayon.getFontMetrics().stringWidth(infos);
 
-		crayon.drawString(drapeaux, getWidth() - largeurTexte - 10, 23);
+		crayon.drawString(infos, getWidth() - largeurTexte - 10, 23);
 
 		for (int l = 0; l < jeu.getLignes(); l++) {
 			for (int c = 0; c < jeu.getColonnes(); c++) {
@@ -147,6 +148,9 @@ public class DemineurPainter implements GamePainter {
 					}
 				} else if (case_.getDrapeau()) {
 					dessinerPlot(crayon, x, y, maintenant, decalage, tempsPose[l][c]); // MODIF : plot avec gyrophare + animation de pose
+				}
+				if (case_.getDecouvert() && jeu.aEcrou(l, c)) {
+					dessinerEcrou(crayon, x, y);
 				}
 				crayon.drawString(texte, x + 10, y + 21);
 				crayon.setColor(theme.entete);
@@ -330,6 +334,47 @@ public class DemineurPainter implements GamePainter {
 			}
 		}
 	}
+	
+	private void dessinerEcrou(Graphics2D g, int x, int y) {
+		int cx = x + 15;
+		int cy = y + 11;
+		int taille = 8;
+
+		g.setColor(new Color(0, 0, 0, 100));
+		g.fillOval(cx - 8, cy + 5, 16, 5);
+
+		int[] px = {
+			cx - taille, cx - taille / 2, cx + taille / 2,
+			cx + taille, cx + taille / 2, cx - taille / 2
+		};
+
+		int[] py = {
+			cy, cy - taille, cy - taille,
+			cy, cy + taille, cy + taille
+		};
+
+		g.setPaint(new GradientPaint(
+			cx, cy - taille, new Color(245, 248, 255),
+			cx, cy + taille, new Color(85, 95, 110)
+		));
+		g.fillPolygon(px, py, 6);
+
+		g.setColor(new Color(45, 50, 60));
+		g.setStroke(new BasicStroke(1.5f));
+		g.drawPolygon(px, py, 6);
+
+		g.setColor(new Color(255, 255, 255, 190));
+		g.drawLine(cx - 4, cy - 6, cx + 3, cy - 6);
+
+		g.setColor(new Color(45, 50, 60));
+		g.fillOval(cx - 3, cy - 3, 6, 6);
+
+		g.setColor(new Color(180, 190, 205));
+		g.drawArc(cx - 3, cy - 3, 6, 6, 30, 180);
+
+		g.setStroke(new BasicStroke(1));
+	}
+
 
 	// MODIF : le plot tombe du ciel, rebondit, projette une onde et des etincelles, gyrophare allume
 	private void dessinerPlot(Graphics2D g, int x, int y, long maintenant, int decalage, long tPose) {
