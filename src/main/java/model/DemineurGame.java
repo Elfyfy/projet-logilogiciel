@@ -13,6 +13,8 @@ public class DemineurGame implements Game {
 	private Case[][] grille;
 	private int curseurLigne = 0;
 	private int curseurColonne = 0;
+	private int joueurLigne;
+	private int joueurColonne;
 	private int nbMines; 
 	private Chronometre chronometre; // MODIF : créé dans initialiser()
 	private Bomb[] bombes;
@@ -43,6 +45,38 @@ public class DemineurGame implements Game {
 			}
 		}
 	}
+	
+	private void initialiserDepart() {
+		grille[joueurLigne][joueurColonne].setDecouvert();
+		if (isDefined(joueurLigne, joueurColonne + 1)) {
+			grille[joueurLigne][joueurColonne + 1].setDecouvert();
+		}
+		if (isDefined(joueurLigne + 1, joueurColonne)) {
+			grille[joueurLigne + 1][joueurColonne].setDecouvert();
+		}
+	}
+	private boolean estAdjacenteAuJoueur(int ligne, int colonne) {
+		int dl = Math.abs(ligne - joueurLigne);
+		int dc = Math.abs(colonne - joueurColonne);
+		return dl <= 1 && dc <= 1 && (dl + dc > 0);
+	}
+	private void deplacerJoueur(int dl, int dc) {
+		int nouvelleLigne = joueurLigne + dl;
+		int nouvelleColonne = joueurColonne + dc;
+		if (!isDefined(nouvelleLigne, nouvelleColonne)) {
+			return;
+		}
+		Case cible = grille[nouvelleLigne][nouvelleColonne];
+		if (!cible.getDecouvert() || cible.getDrapeau()) {
+			return;
+		}
+		joueurLigne = nouvelleLigne;
+		joueurColonne = nouvelleColonne;
+		hero.setRow(joueurLigne);
+		hero.setColumn(joueurColonne);
+		curseurLigne = joueurLigne;
+    	curseurColonne = joueurColonne;
+	}
 	public DemineurGame(int lignes, int colonnes, int nbMines) {
 		this.lignes = lignes;
 		this.colonnes = colonnes;
@@ -53,8 +87,10 @@ public class DemineurGame implements Game {
 	// AJOUT : (ré)initialise la partie, utilisée au démarrage et pour rejouer
 	private void initialiser() {
 		this.grille = new Case[lignes][colonnes];
-		this.curseurLigne = 0;
-		this.curseurColonne = 0;
+		this.curseurLigne = 1;
+		this.curseurColonne = 1;
+		this.joueurLigne = 1;
+		this.joueurColonne = 1;
 		this.chronometre = new Chronometre();
 		this.bombes = new Bomb[1];
 		this.bombes[0] = new Bomb(lignes,colonnes,null,1,null);
@@ -62,12 +98,13 @@ public class DemineurGame implements Game {
 		this.isWon = false;       // AJOUT
 		this.retourMenu = false;  // AJOUT
 		Sprite[] sprites = new Sprite[1];
-		this.hero = new Character(this.curseurLigne,this.curseurColonne,sprites);
+		this.hero = new Character(joueurLigne, joueurColonne, sprites);
 		this.niveauSuivant = false;
 
-		placerMines(nbMines,0,0); //pt de départ du joueur.euse
+		placerMines(nbMines, joueurLigne, joueurColonne);//pt de départ du joueur.euse
 		creerCasesLibres();
 		calculerVoisines();
+		initialiserDepart();
 	}
 
 	// AJOUT
@@ -171,25 +208,20 @@ public class DemineurGame implements Game {
 	}
 
 	private void decouvrir(int l, int c) {
-		if (l < 0 || l >= lignes || c < 0 || c >= colonnes) return;
-
+		if (!isDefined(l, c)) return;
 		Case cible = grille[l][c];
-		if (cible.getDrapeau()) return; // AJOUT : une case avec drapeau ne se révèle pas
+		if (cible.getDecouvert() || cible.getDrapeau()) return;
 		if (cible instanceof CaseMinee) {
-			declencherDefaite(l, c); // MODIF : remplace this.setIsOver()
+			declencherDefaite(l, c);
+			return;
 		}
-		else {
-			if (cible.getDecouvert() || cible.getDrapeau()) return;
-
-			chronometre.demarrer();
-
-			cible.setDecouvert();
-
-			if (cible instanceof CaseLibre && ((CaseLibre) cible).getNMines() == 0) {
-				for (int dl = -1; dl <= 1; dl++) {
-					for (int dc = -1; dc <= 1; dc++) {
-						if (dl != 0 || dc != 0) decouvrir(l + dl, c + dc);
-					}
+		chronometre.demarrer();
+		cible.setDecouvert();
+		if (cible instanceof CaseLibre && ((CaseLibre) cible).getNMines() == 0) {
+			for (int dl = -1; dl <= 1; dl++) {
+				for (int dc = -1; dc <= 1; dc++) {
+					if (dl == 0 && dc == 0) continue;
+					decouvrir(l + dl, c + dc);
 				}
 			}
 		}
@@ -251,6 +283,8 @@ public class DemineurGame implements Game {
 	public int getNbBombes() {return this.bombes.length;}
 	public boolean getIsOver() {return this.isOver;}
 	public Character getHero() {return this.hero;}
+	public int getJoueurLigne() {return joueurLigne;}
+	public int getJoueurColonne() {return joueurColonne;}
 	// AJOUT
 	public long getTempsDefaite() { return tempsDefaite; }
 	public int getLigneExplosion() { return ligneExplosion; }
@@ -283,17 +317,26 @@ public class DemineurGame implements Game {
 }
 
 		switch (cmd) {
-			case UP:    if (curseurLigne > 0) curseurLigne--; break;
-			case DOWN:  if (curseurLigne < lignes - 1) curseurLigne++; break;
-			case LEFT:  if (curseurColonne > 0) curseurColonne--; break;
-			case RIGHT: if (curseurColonne < colonnes - 1) curseurColonne++; break;
+			case UP:    if (curseurLigne > Math.max(0,joueurLigne-1)) curseurLigne--; break;
+			case DOWN:  if (curseurLigne < Math.min(lignes-1,joueurLigne+1)) curseurLigne++; break;
+			case LEFT:  if (curseurColonne > Math.max(0,joueurColonne-1)) curseurColonne--; break;
+			case RIGHT: if (curseurColonne < Math.min(colonnes-1,joueurColonne+1)) curseurColonne++; break;
+			case Z: deplacerJoueur(-1, 0); break;
+			case S: deplacerJoueur(1, 0); break;
+			case Q: deplacerJoueur(0, -1); break;
+			case D: deplacerJoueur(0, 1); break;
 			case FLAG:
 				Case cible = grille[curseurLigne][curseurColonne];
 				if (!cible.getDecouvert()) cible.setDrapeau();
 				break;
 			case REVEAL:
-				decouvrir(curseurLigne, curseurColonne);
-				if (moderateur && !isOver) toutDecouvrirSaufMines(); // MODÉRATEUR
+				if (estAdjacenteAuJoueur(curseurLigne, curseurColonne)) {
+					Case cible2 = grille[curseurLigne][curseurColonne];
+					if (!cible2.getDecouvert() && !cible2.getDrapeau()) {
+						decouvrir(curseurLigne, curseurColonne);
+					}
+				}
+				if (moderateur && !isOver) toutDecouvrirSaufMines();
 				if (!isOver) verifierVictoire();
 				break;
 			default:

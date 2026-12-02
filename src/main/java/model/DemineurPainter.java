@@ -156,23 +156,44 @@ public class DemineurPainter implements GamePainter {
 
 	
 		// MODIF : le curseur est maintenant un vrai plombier dessiné (aucune image).
-		// Dessiné en dernier : il passe par-dessus les plots
-		int xc = jeu.getCurseurColonne() * TAILLE_CASE;
-		int yc = HAUTEUR_HEADER + jeu.getCurseurLigne() * TAILLE_CASE;
-		int lc = jeu.getCurseurLigne();
-		int cc = jeu.getCurseurColonne();
-		Case caseCurseur = jeu.getCase(lc, cc);
-		boolean surPlot = !caseCurseur.getDecouvert() && caseCurseur.getDrapeau();
-		if (surPlot) {
-			// MODIF : le plombier devient fantomatique et le plot est redessine PAR-DESSUS,
-			// pour qu'on le voie meme quand le perso est dessus
-			crayon.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.45f));
-			dessinerPlombier(crayon, xc, yc, maintenant);
-			crayon.setComposite(AlphaComposite.SrcOver);
-			dessinerPlot(crayon, xc, yc, maintenant, lc * 7 + cc * 13, tempsPose[lc][cc]);
-		} else {
-			dessinerPlombier(crayon, xc, yc, maintenant);
-		}
+		// Position du joueur
+        int joueurL = jeu.getJoueurLigne();
+        int joueurC = jeu.getJoueurColonne();
+
+        int xJoueur = joueurC * TAILLE_CASE;
+        int yJoueur = HAUTEUR_HEADER + joueurL * TAILLE_CASE;
+
+        // Position du curseur
+        int curseurL = jeu.getCurseurLigne();
+        int curseurC = jeu.getCurseurColonne();
+
+        int xCurseur = curseurC * TAILLE_CASE;
+        int yCurseur = HAUTEUR_HEADER + curseurL * TAILLE_CASE;
+
+        // Vérifier si le joueur se trouve sur un plot
+        Case caseJoueur = jeu.getCase(joueurL, joueurC);
+        boolean surPlot = !caseJoueur.getDecouvert() && caseJoueur.getDrapeau();
+
+        // Dessiner le plombier
+        if (surPlot) {
+            crayon.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.45f));
+        }
+
+        dessinerPlombier(crayon, xJoueur, yJoueur, maintenant);
+
+        crayon.setComposite(AlphaComposite.SrcOver);
+
+        // Redessiner le plot par-dessus le plombier si nécessaire
+        if (surPlot) {
+            dessinerPlot(crayon, xJoueur, yJoueur, maintenant,
+                    joueurL * 7 + joueurC * 13, tempsPose[joueurL][joueurC]);
+        }
+
+        // Dessiner le cadre jaune autour du curseur
+        crayon.setColor(Color.YELLOW);
+        crayon.setStroke(new BasicStroke(2));
+        crayon.drawRect(xCurseur + 1, yCurseur + 1,
+                TAILLE_CASE - 3, TAILLE_CASE - 3);
 
 		// Fin de partie : explosion puis menu (defaite) ou menu (victoire)
 		if (jeu.getIsOver()) {
