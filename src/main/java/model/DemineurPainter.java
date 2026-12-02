@@ -30,17 +30,13 @@ public class DemineurPainter implements GamePainter {
 	private static final Color EAU = new Color(70, 160, 230);
 	private static final Color EAU_CLAIRE = new Color(190, 230, 255);
 
-	// Palette du plombier
+	// Couleur des vannes du decor
 	private static final Color ROUGE_PLOMBIER = new Color(210, 40, 40);
-	private static final Color ROUGE_SOMBRE = new Color(150, 20, 20);
-	private static final Color PEAU = new Color(240, 190, 150);
-	private static final Color SALOPETTE = new Color(40, 90, 200);
-	private static final Color SALOPETTE_SOMBRE = new Color(25, 60, 140);
-	private static final Color MOUSTACHE = new Color(70, 40, 20);
 
 	private DemineurGame jeu;
 	private Theme theme;
 	private Flammes flammes;
+	private boolean dernierNiveau = false; // vrai au 9e niveau du mode histoire
 	private final Confettis confettis = new Confettis();
 
 	// MODIF : suivi des plots pour animer leur pose
@@ -62,6 +58,10 @@ public class DemineurPainter implements GamePainter {
 		this.jeu = jeu;
 		this.theme = theme;
 		this.flammes = theme.flammes ? new Flammes() : null;
+	}
+
+	public void setDernierNiveau(boolean dernierNiveau) {
+		this.dernierNiveau = dernierNiveau;
 	}
 
 	@Override
@@ -210,80 +210,13 @@ public class DemineurPainter implements GamePainter {
 		crayon.dispose();
 	}
 
-	// MODIF : plombier dessine a la main (casquette, moustache, salopette, cle a molette)
+	// MODIF : le curseur est un plombier ordinaire (voir Plombier.java), sans image
 	private void dessinerPlombier(Graphics2D g, int x, int y, long maintenant) {
 		// Cadre de selection de la case qui pulse doucement
 		int alphaCadre = 140 + (int) (80 * Math.sin(maintenant / 250.0));
 		g.setColor(new Color(255, 220, 0, Math.max(60, Math.min(255, alphaCadre))));
 		g.drawRect(x + 1, y + 1, TAILLE_CASE - 2, TAILLE_CASE - 2);
-
-		// Petit rebond de respiration
-		int yBase = y;
-		y += (int) Math.round(Math.sin(maintenant / 180.0));
-
-		// Ombre au sol
-		g.setColor(new Color(0, 0, 0, 80));
-		g.fillOval(x + 7, yBase + 26, 16, 4);
-
-		// Bottes
-		g.setColor(new Color(90, 55, 30));
-		g.fillRoundRect(x + 8, y + 25, 6, 4, 2, 2);
-		g.fillRoundRect(x + 16, y + 25, 6, 4, 2, 2);
-
-		// Jambes de la salopette
-		g.setColor(SALOPETTE);
-		g.fillRect(x + 9, y + 19, 12, 7);
-		g.setColor(SALOPETTE_SOMBRE);
-		g.drawLine(x + 15, y + 22, x + 15, y + 25);
-
-		// Manches de la chemise rouge
-		g.setColor(ROUGE_PLOMBIER);
-		g.fillRoundRect(x + 6, y + 15, 18, 6, 5, 5);
-
-		// Plastron de la salopette + bretelles + boutons
-		g.setColor(SALOPETTE);
-		g.fillRect(x + 10, y + 17, 10, 4);
-		g.fillRect(x + 10, y + 15, 2, 3);
-		g.fillRect(x + 18, y + 15, 2, 3);
-		g.setColor(new Color(255, 215, 80));
-		g.fillRect(x + 11, y + 17, 2, 2);
-		g.fillRect(x + 17, y + 17, 2, 2);
-
-		// Cle a molette tenue dans la main droite
-		java.awt.Stroke ancien = g.getStroke();
-		g.setStroke(new BasicStroke(2f));
-		g.setColor(new Color(190, 195, 205));
-		g.drawLine(x + 24, y + 19, x + 27, y + 10);
-		g.setStroke(ancien);
-		g.fillOval(x + 24, y + 6, 6, 6);
-		g.setColor(new Color(60, 66, 76));
-		g.fillRect(x + 26, y + 6, 2, 3); // machoire de la cle
-
-		// Gants blancs
-		g.setColor(Color.WHITE);
-		g.fillOval(x + 4, y + 17, 5, 5);
-		g.fillOval(x + 22, y + 17, 5, 5);
-
-		// Visage
-		g.setColor(PEAU);
-		g.fillOval(x + 9, y + 6, 12, 11);
-		g.setColor(new Color(220, 150, 120));
-		g.fillOval(x + 14, y + 11, 3, 3); // nez
-		g.setColor(Color.BLACK);
-		g.fillRect(x + 12, y + 10, 2, 2); // yeux
-		g.fillRect(x + 17, y + 10, 2, 2);
-		g.setColor(MOUSTACHE);
-		g.fillRoundRect(x + 11, y + 14, 9, 3, 3, 3); // moustache
-
-		// Casquette
-		g.setColor(ROUGE_PLOMBIER);
-		g.fillArc(x + 8, y + 1, 14, 12, 0, 180);
-		g.setColor(ROUGE_SOMBRE);
-		g.fillRect(x + 9, y + 6, 12, 2); // visiere
-		g.setColor(Color.WHITE);
-		g.fillOval(x + 13, y + 3, 5, 5);
-		g.setColor(ROUGE_PLOMBIER);
-		g.fillOval(x + 14, y + 4, 3, 3);
+		Plombier.dessiner(g, x, y, maintenant, Plombier.Type.HEROS);
 	}
 
 	// MODIF : en-tete en forme de tuyau, avec de l'eau qui coule (lueurs qui defilent)
@@ -491,6 +424,9 @@ public class DemineurPainter implements GamePainter {
         if (jeu.getNiveauSeul()) {
             dessinerMenuFin(g, "TOUT EST RÉPARÉ !", new Color(255, 215, 80), new Color(240, 200, 60),
                     temps, "R : rejouer", "Échap : menu");
+        } else if (jeu.getNiveauSuivantPossible() && dernierNiveau) {
+            dessinerMenuFin(g, "TOUS LES NIVEAUX !", new Color(255, 215, 80), new Color(240, 200, 60),
+                    temps, "Entrée : la suite", "R : rejouer", "Échap : menu");
         } else if (jeu.getNiveauSuivantPossible()) {
             dessinerMenuFin(g, "TOUT EST RÉPARÉ !", new Color(255, 215, 80), new Color(240, 200, 60),
                     temps, "Entrée : niveau suivant", "R : rejouer", "Échap : menu");
