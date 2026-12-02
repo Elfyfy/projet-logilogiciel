@@ -119,10 +119,10 @@ public class DemineurGame implements Game {
 	// AJOUT : (ré)initialise la partie, utilisée au démarrage et pour rejouer
 	private void initialiser() {
 		this.grille = new Case[lignes][colonnes];
-		this.curseurLigne = 1;
-		this.curseurColonne = 1;
-		this.joueurLigne = 1;
-		this.joueurColonne = 1;
+		this.curseurLigne = 0;
+		this.curseurColonne = 0;
+		this.joueurLigne = 0;
+		this.joueurColonne = 0;
 		this.chronometre = new Chronometre();
 		this.bombes = new Bomb[1];
 		this.bombes[0] = new Bomb(lignes,colonnes,null,1,null);
