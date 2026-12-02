@@ -4,11 +4,12 @@ import model.DemineurGame;
 import model.DemineurPainter;
 import model.DemineurController;
 import model.Theme;
+import view.Histoire;
 import view.MenuPrincipal;
 
 public class Main {
 	public static void main(String[] args) throws InterruptedException {
-		boolean retourChoixNiveau = false;
+		boolean retourChoixNiveau = false;                
 		MenuPrincipal.Parametres choix;
 		while ((choix = MenuPrincipal.afficher(retourChoixNiveau)) != null) {
 			if (choix.histoire) {
@@ -32,15 +33,31 @@ public class Main {
 		int taille = 0;
 		boolean enchainer = true;
 		while (enchainer) {
+			// Numero du chantier de 0 a 8 (3 difficultes x 3 tailles)
+			int numero = niveau * 3 + taille;
+			boolean dernier = (numero == 8);
+
+			// Cinematique avant le niveau (le numero 0 = prologue de l'histoire)
+			Histoire.avantNiveau(numero);
+
 			int[] dim = MenuPrincipal.dimensionsPourTaille(taille);
 			int nbMines = MenuPrincipal.calculerNbMines(dim[0], dim[1], niveau);
 
 			DemineurGame game = new DemineurGame(dim[0], dim[1], nbMines);
-			game.setNiveauSuivantPossible(!(niveau == 2 && taille == 2));
+			// Toujours vrai : au dernier niveau, Entree lance la cinematique de fin
+			game.setNiveauSuivantPossible(true);
 			DemineurPainter painter = new DemineurPainter(game, Theme.pour(niveau));
+			painter.setDernierNiveau(dernier);
 			new GameEngineGraphical(game, painter, new DemineurController()).run();
-			if (game.getNiveauSuivant()) {taille++;
-				if (taille > 2) {taille = 0; niveau++;}
+
+			if (game.getNiveauSuivant()) {
+				if (dernier) {
+					Histoire.fin();       // les retrouvailles !
+					enchainer = false;
+				} else {
+					taille++;
+					if (taille > 2) {taille = 0; niveau++;}
+				}
 			} else {
 				enchainer = false;
 			}
