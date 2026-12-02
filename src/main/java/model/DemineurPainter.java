@@ -150,7 +150,7 @@ public class DemineurPainter implements GamePainter {
 					dessinerPlot(crayon, x, y, maintenant, decalage, tempsPose[l][c]); // MODIF : plot avec gyrophare + animation de pose
 				}
 				if (case_.getDecouvert() && jeu.aEcrou(l, c)) {
-					dessinerEcrou(crayon, x, y);
+    				Ecrou.dessiner(crayon, x, y, maintenant, decalage);
 				}
 				crayon.drawString(texte, x + 10, y + 21);
 				crayon.setColor(theme.entete);
@@ -268,45 +268,6 @@ public class DemineurPainter implements GamePainter {
 		}
 	}
 	
-	private void dessinerEcrou(Graphics2D g, int x, int y) {
-		int cx = x + 15;
-		int cy = y + 11;
-		int taille = 8;
-
-		g.setColor(new Color(0, 0, 0, 100));
-		g.fillOval(cx - 8, cy + 5, 16, 5);
-
-		int[] px = {
-			cx - taille, cx - taille / 2, cx + taille / 2,
-			cx + taille, cx + taille / 2, cx - taille / 2
-		};
-
-		int[] py = {
-			cy, cy - taille, cy - taille,
-			cy, cy + taille, cy + taille
-		};
-
-		g.setPaint(new GradientPaint(
-			cx, cy - taille, new Color(245, 248, 255),
-			cx, cy + taille, new Color(85, 95, 110)
-		));
-		g.fillPolygon(px, py, 6);
-
-		g.setColor(new Color(45, 50, 60));
-		g.setStroke(new BasicStroke(1.5f));
-		g.drawPolygon(px, py, 6);
-
-		g.setColor(new Color(255, 255, 255, 190));
-		g.drawLine(cx - 4, cy - 6, cx + 3, cy - 6);
-
-		g.setColor(new Color(45, 50, 60));
-		g.fillOval(cx - 3, cy - 3, 6, 6);
-
-		g.setColor(new Color(180, 190, 205));
-		g.drawArc(cx - 3, cy - 3, 6, 6, 30, 180);
-
-		g.setStroke(new BasicStroke(1));
-	}
 
 
 	// MODIF : le plot tombe du ciel, rebondit, projette une onde et des etincelles, gyrophare allume
