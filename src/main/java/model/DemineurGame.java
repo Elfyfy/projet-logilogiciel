@@ -95,6 +95,7 @@ public class DemineurGame implements Game {
 		for (int l = 0; l < lignes; l++) {
 			for (int c = 0; c < colonnes; c++) {
 				if (grille[l][c] instanceof CaseLibre
+						&& ((CaseLibre) grille[l][c]).getNMines() == 0
 						&& (l != joueurLigne || c != joueurColonne)) {
 					positions.add(new int[]{l, c});
 				}
