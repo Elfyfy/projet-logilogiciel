@@ -25,6 +25,8 @@ public class DemineurGame implements Game {
 	private Bomb[] bombes;
 	private boolean isOver;
 	private Character hero;
+	private boolean detecteurActif = false;
+	private boolean[][] minesDetectees;
 
 	// AJOUT : infos pour l'explosion
 	private long tempsDefaite;
@@ -115,6 +117,26 @@ public class DemineurGame implements Game {
 			ecrous[l][c] = false;
 			nbEcrousRecuperes++;
 		}
+	}
+
+	private void activerDetecteur() {
+		if (nbEcrousRecuperes < 10) {
+			return;
+		}
+		nbEcrousRecuperes -=10;
+		detecteurActif = true;
+		minesDetectees = new boolean[lignes][colonnes];
+		for (int l = 0; l < lignes; l++) {
+			for (int c = 0; c < colonnes; c++) {
+				if (dansPorteeDetecteur(l, c) && grille[l][c] instanceof CaseMinee) {
+					minesDetectees[l][c] = true;
+				}
+			}
+		}
+	}
+
+	private boolean dansPorteeDetecteur(int l, int c) {
+		return Math.abs(l - joueurLigne) <= 2 && Math.abs(c - joueurColonne) <= 2;
 	}
 
 	// AJOUT : (ré)initialise la partie, utilisée au démarrage et pour rejouer
@@ -333,6 +355,8 @@ public class DemineurGame implements Game {
 	public int getNbEcrousRecuperes() {return nbEcrousRecuperes;}
 	public void setNiveauSuivantPossible(boolean b) { this.niveauSuivantPossible = b; }
 	public boolean getNiveauSeul() { return niveauSeul; }
+	public boolean getDetecteurActif() {return detecteurActif;}
+	public boolean estMineDetectee(int l, int c) {return detecteurActif && minesDetectees != null && minesDetectees[l][c];}
 	public void setNiveauSeul(boolean b) { this.niveauSeul = b; }
 	public void setIsOver() {this.isOver = true;}
 	
@@ -375,6 +399,9 @@ public class DemineurGame implements Game {
 				}
 				if (moderateur && !isOver) toutDecouvrirSaufMines();
 				if (!isOver) verifierVictoire();
+				break;
+			case DETECTEUR:
+				activerDetecteur();
 				break;
 			default:
 				break; // IDLE, REJOUER, MENU, SUIVANT, MODO : rien à faire pendant la partie

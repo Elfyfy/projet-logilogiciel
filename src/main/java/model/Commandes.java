@@ -9,12 +9,12 @@ public class Commandes {
     // Actions configurables par le joueur
     public static final Cmd[] ACTIONS = {
         Cmd.UP, Cmd.DOWN, Cmd.LEFT, Cmd.RIGHT,
-        Cmd.FLAG, Cmd.REVEAL
+        Cmd.FLAG, Cmd.REVEAL, Cmd.DETECTEUR
     };
 
     public static final String[] NOMS = {
         "HAUT", "BAS", "GAUCHE", "DROITE",
-        "DRAPEAU", "CREUSER"
+        "DRAPEAU", "CREUSER", "DETECTER"
     };
 
     // Les flèches remplacent ZQSD pour le curseur
@@ -24,7 +24,8 @@ public class Commandes {
         -KeyEvent.VK_LEFT,
         -KeyEvent.VK_RIGHT,
         'f',
-        ' '
+        ' ',
+        'e'
     };
 
     private static final int[] touches = DEFAUT.clone();

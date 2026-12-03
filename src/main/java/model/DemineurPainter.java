@@ -89,7 +89,8 @@ public class DemineurPainter implements GamePainter {
 		// Compteur de plots et d'écrous à droite
 		String infos = "Plots : " + jeu.getNbDrapeaux()
 				+ "/" + jeu.getNbMines()
-				+ "   Ecrous : " + jeu.getNbEcrousRecuperes();
+				+ "   Ecrous : " + jeu.getNbEcrousRecuperes()
+				+ "   E : Detecteur";
 
 		int largeurTexte = crayon.getFontMetrics().stringWidth(infos);
 
@@ -155,6 +156,10 @@ public class DemineurPainter implements GamePainter {
 				crayon.drawString(texte, x + 10, y + 21);
 				crayon.setColor(theme.entete);
 				crayon.drawRect(x, y, TAILLE_CASE, TAILLE_CASE);
+				if (jeu.estMineDetectee(l, c)) {
+					crayon.setColor(new Color(255, 0, 0, 120));
+					crayon.fillRect(x+2, y+2, TAILLE_CASE-2, TAILLE_CASE-2);
+				}
 			}
 		}
 
