@@ -63,6 +63,54 @@ public class DemineurPainter implements GamePainter {
 		this.dernierNiveau = dernierNiveau;
 	}
 
+    private void dessinerBombe(Graphics2D g, int x, int y, CaseBombe bombe, long maintenant) {
+        // Bombe explosée
+        if (bombe.getBlown()) {
+            g.setColor(new Color(255, 100, 0));
+            g.fillOval(x + 4, y + 4, 22, 22);
+            g.setColor(Color.YELLOW);
+            g.fillOval(x + 9, y + 9, 12, 12);
+            g.setColor(Color.WHITE);
+            g.drawLine(x + 2, y + 5, x + 7, y + 10);
+            g.drawLine(x + 24, y + 5, x + 19, y + 10);
+            g.drawLine(x + 2, y + 25, x + 7, y + 20);
+            g.drawLine(x + 24, y + 25, x + 19, y + 20);
+            return;
+        }
+
+        // Bombe normale
+        boolean active = bombe.getActive();
+        if (active) {
+            boolean flash = (maintenant / 200) % 2 == 0;
+            if (flash) {
+                g.setColor(new Color(255, 0, 0, 100));
+                g.fillOval(x + 1, y + 1, 28, 28);
+            }
+        }
+        g.setColor(active ? Color.RED : new Color(35, 35, 40));
+        g.fillOval(x + 6, y + 9, 19, 18);
+        g.setColor(active ? Color.ORANGE : new Color(100, 100, 110));
+        g.fillOval(x + 9, y + 11, 6, 6);
+        g.setColor(new Color(180, 130, 60));
+        g.setStroke(new BasicStroke(2));
+        g.drawLine(x + 17, y + 10, x + 20, y + 5);
+        g.setColor(Color.YELLOW);
+        g.fillOval(x + 18, y + 2, 5, 5);
+
+        // Compte à rebours
+        if (active) {
+            g.setColor(Color.WHITE);
+            g.setFont(new Font("SansSerif", Font.BOLD, 13));
+            String texte = String.valueOf(bombe.getDelai());
+            int largeur = g.getFontMetrics().stringWidth(texte);
+            g.drawString(texte,
+                    x + (TAILLE_CASE - largeur) / 2,
+                    y + 26);
+        }
+        g.setStroke(new BasicStroke(1));
+    }
+
+
 	@Override
 	public void draw(BufferedImage im) {
 		long maintenant = System.currentTimeMillis(); // MODIF : horloge des animations
@@ -140,7 +188,10 @@ public class DemineurPainter implements GamePainter {
 				if (case_.getDecouvert()) {
 					if (case_ instanceof CaseMinee) {
 						dessinerFuite(crayon, x, y, maintenant, decalage); // MODIF : fuite animee
-					} else if (case_ instanceof CaseLibre) {
+					} else if (case_ instanceof CaseBombe) {
+                        dessinerBombe(crayon, x, y,
+                                (CaseBombe) case_, maintenant);
+                    } else if (case_ instanceof CaseLibre) {
 						int n = ((CaseLibre) case_).getNMines();
 						if (n > 0) texte = String.valueOf(n);
 					}

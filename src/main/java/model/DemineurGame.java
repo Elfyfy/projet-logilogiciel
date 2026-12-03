@@ -19,6 +19,7 @@ public class DemineurGame implements Game {
 	private int joueurColonne;
 	private int nbMines; 
 	private static final int NB_ECROUS = 10;
+	private static final int NB_BOMBES = 3;
 	private boolean[][] ecrous;
 	private int nbEcrousRecuperes = 0;
 	private Chronometre chronometre; 
@@ -96,6 +97,36 @@ public class DemineurGame implements Game {
 		this.nbMines = nbMines;
 		initialiser(); // MODIF : tout le reste est déplacé dans initialiser()
 	}
+	
+	private void placerBombes() {
+		ArrayList<int[]> positions = new ArrayList<>();
+		for (int l = 0; l < lignes; l++) {
+			for (int c = 0; c < colonnes; c++) {
+				if (grille[l][c] instanceof CaseLibre && !grille[l][c].getDecouvert()) {
+					positions.add(new int[]{l, c});
+				}
+			}
+		}
+		Collections.shuffle(positions);
+		int nombre = Math.min(NB_BOMBES, positions.size());
+		bombes = new CaseBombe[nombre];
+		int[][] zoneCroix = {
+			{0, 0},
+			{-1, 0},
+			{1, 0},
+			{0, -1},
+			{0, 1}
+		};
+		for (int i = 0; i < nombre; i++) {
+			int l = positions.get(i)[0];
+			int c = positions.get(i)[1];
+			CaseBombe bombe = new CaseBombe(
+				l, c, 3, zoneCroix, this
+			);
+			grille[l][c] = bombe;
+			bombes[i] = bombe;
+		}
+	}
 
 	private void placerEcrous() {
 		ArrayList<int[]> positions = new ArrayList<>();
@@ -152,9 +183,7 @@ public class DemineurGame implements Game {
 		this.joueurLigne = 0;
 		this.joueurColonne = 0;
 		this.chronometre = new Chronometre();
-		this.bombes = new CaseBombe[1];
-		int[][] zone = new int[1][2]; zone[0][0] = 0; zone[0][1] = 0;
-		this.bombes[0] = new CaseBombe(lignes,colonnes,0,zone,this);
+		this.bombes = new CaseBombe[0];
 		this.isOver = false;
 		this.isWon = false;      
 		this.retourMenu = false;  
@@ -169,6 +198,7 @@ public class DemineurGame implements Game {
 		calculerVoisines();
 		initialiserDepart();
 		placerEcrous();
+		placerBombes();
 	}
 
 	// AJOUT
@@ -419,15 +449,6 @@ public class DemineurGame implements Game {
 
 	@Override
 	public boolean isFinished() {
-		if (retourMenu || niveauSuivant) return true;
-		if (this.isOver || this.isWon) {
-			return false; // MODIF : on reste affiché pour l'explosion / la victoire
-		} else {
-			for (int i = 0; i < this.bombes.length; i++) {
-				CaseBombe bombe = this.bombes[i];
-				if (!bombe.getBlown()) {return false;}
-			} return true;
-		}
-		
+		return retourMenu || niveauSuivant;
 	}
 }
