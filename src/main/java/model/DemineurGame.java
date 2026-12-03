@@ -257,6 +257,9 @@ public class DemineurGame implements Game {
 			declencherDefaite(l, c);
 			return;
 		}
+		if (cible instanceof CaseBombe) {
+			((CaseBombe) cible).setActive(true);
+		}
 		chronometre.demarrer();
 		cible.setDecouvert();
 		if (cible instanceof CaseLibre && ((CaseLibre) cible).getNMines() == 0) {
