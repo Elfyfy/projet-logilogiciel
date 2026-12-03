@@ -47,6 +47,12 @@ public class MenuPrincipal extends JDialog {
 	private static final int LARGEUR_FENETRE = 1000;
 	private static final int HAUTEUR_FENETRE = 700;
 
+	private static Rectangle zoneFenetre = new Rectangle(0, 0, LARGEUR_FENETRE, HAUTEUR_FENETRE);
+
+	public static Rectangle zoneFenetre() {
+		return zoneFenetre;
+	}
+
 	public static boolean isPleinEcran() {
 		return pleinEcranMemo;
 	}
@@ -138,6 +144,7 @@ public class MenuPrincipal extends JDialog {
 			menu.setVisible(true);
 		}
 		pleinEcranMemo = menu.pleinEcran;
+		zoneFenetre = menu.getBounds();
 
 		if (!menu.lancer) return null;
 		if (menu.histoire) {
@@ -222,6 +229,8 @@ public class MenuPrincipal extends JDialog {
 			return;
 		}
 
+		if (ecran == COMMANDES && naviguerCommandes(touche)) return;
+
 		int n = boutons().length;
 		if (touche == KeyEvent.VK_Z || touche == KeyEvent.VK_UP) {
 			ligne = (ligne + n - 1) % n;
@@ -250,6 +259,20 @@ public class MenuPrincipal extends JDialog {
 				allerVers(ACCUEIL, 0);
 			}
 		}
+	}
+
+	private boolean naviguerCommandes(int touche) {
+		if (touche == KeyEvent.VK_Z || touche == KeyEvent.VK_UP) {
+			ligne = ligne >= 9 ? ligne - 1 : ligne == 8 ? 6 : ligne >= 2 ? ligne - 2 : 11;
+		} else if (touche == KeyEvent.VK_S || touche == KeyEvent.VK_DOWN) {
+			ligne = ligne >= 11 ? 0 : ligne >= 8 ? ligne + 1 : ligne >= 6 ? 8 : ligne + 2;
+		} else if (ligne < 8 && (touche == KeyEvent.VK_Q || touche == KeyEvent.VK_LEFT
+				|| touche == KeyEvent.VK_D || touche == KeyEvent.VK_RIGHT)) {
+			ligne ^= 1;
+		} else {
+			return false;
+		}
+		return true;
 	}
 
 	private void allerVers(int nouvelEcran, int nouvelleLigne) {
@@ -356,20 +379,35 @@ public class MenuPrincipal extends JDialog {
 		texteCentre(g, "DÉMINEUR", w, h / 5);
 
 		String[] textes = boutons();
+		boolean colonnes = ecran == COMMANDES;
 		int largeur = w / 2;
-		int pas = Math.min(h / 9, (h * 6 / 10) / textes.length);
+		int rangs = colonnes ? textes.length - 4 : textes.length;
+		int pas = Math.min(h / 9, (h * 6 / 10) / rangs);
 		int hauteur = pas * 3 / 4;
+		int ecart = w / 50;
+		int largeurCase = w * 2 / 5;
+		int gauche = w / 2 - largeurCase - ecart / 2;
+		int droite = w / 2 + ecart / 2;
 		g.setFont(new Font("SansSerif", Font.BOLD, h / 35));
 
+		if (colonnes) {
+			g.setColor(Color.WHITE);
+			texteCentre(g, "PLOMBIER", 2 * gauche + largeurCase, h * 3 / 10 - h / 80);
+			texteCentre(g, "CURSEUR", 2 * droite + largeurCase, h * 3 / 10 - h / 80);
+		}
+
 		for (int i = 0; i < textes.length; i++) {
-			int x = (w - largeur) / 2;
-			int y = h * 3 / 10 + i * pas;
+			boolean paire = colonnes && i < 8;
+			int lg = paire ? largeurCase : largeur;
+			int x = paire ? (i % 2 == 0 ? gauche : droite) : (w - largeur) / 2;
+			int rang = !colonnes ? i : i < 8 ? i / 2 : i - 4;
+			int y = h * 3 / 10 + rang * pas;
 
 			g.setColor(i == ligne ? Color.ORANGE : new Color(50, 55, 60));
-			g.fillRect(x, y, largeur, hauteur);
+			g.fillRect(x, y, lg, hauteur);
 
 			g.setColor(i == ligne ? Color.BLACK : Color.WHITE);
-			texteCentre(g, textes[i], w, y + hauteur / 2 + h / 90);
+			texteCentre(g, textes[i], 2 * x + lg, y + hauteur / 2 + h / 90);
 		}
 
 		g.setFont(new Font("SansSerif", Font.PLAIN, h / 60));
@@ -381,7 +419,7 @@ public class MenuPrincipal extends JDialog {
 		if (ecran == COMMANDES) {
 			return attenteTouche
 				? "Appuie sur la nouvelle touche      ECHAP : annuler"
-				: "Z / S : naviguer      ESPACE : changer la touche      ECHAP : retour";
+				: "Z / S / Q / D : naviguer      ESPACE : changer la touche      ECHAP : retour";
 		}
 		if (ecran == MODE) {
 			return "Z / S : naviguer      ESPACE : valider      ECHAP : retour";
