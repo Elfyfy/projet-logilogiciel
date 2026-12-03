@@ -82,6 +82,11 @@ public class DemineurGame implements Game {
 		curseurLigne = joueurLigne;
     	curseurColonne = joueurColonne;
 		ramasserEcrou(joueurLigne, joueurColonne);
+
+		// On decompte le delai des bombes actives
+		for (CaseBombe bombe : this.bombes) {
+			bombe.countDown();
+		}
 	}
 	public DemineurGame(int lignes, int colonnes, int nbMines) {
 		this.lignes = lignes;
