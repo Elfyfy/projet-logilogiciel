@@ -209,14 +209,14 @@ public class DemineurGame implements Game {
 			for(int l=0;l<lignes;l++){for(int c=0;c<colonnes;c++){if(verif[l][c][0]==0){keep=true;}}}
 			if(keep==false){
 				for(int l=0;l<lignes;l++){for(int c=0;c<colonnes;c++){
-					if(verif[l][c][3]==1){grille[l][c]=new CaseMinee(c,l);}}} } } }
+					if(verif[l][c][3]==1){grille[l][c]=new CaseMinee(c,l,this);}}} } } }
 
 	// Toutes les cases encore vides deviennent des CaseLibre
 	private void creerCasesLibres() {
 		for (int l = 0; l < lignes; l++) {
 			for (int c = 0; c < colonnes; c++) {
 				if (grille[l][c] == null) {
-					grille[l][c] = new CaseLibre(c, l, "");
+					grille[l][c] = new CaseLibre(c,l,this);
 				}
 			}
 		}
@@ -264,7 +264,7 @@ public class DemineurGame implements Game {
 	}
 
 	// AJOUT : défaite = on mémorise où et quand, puis on révèle toutes les mines
-	private void declencherDefaite(int l, int c) {
+	public void declencherDefaite(int l, int c) {
 		isOver = true;
 		SoundManager.playSound("explosion.wav");
 		chronometre.arreter();
