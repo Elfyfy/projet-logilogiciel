@@ -216,7 +216,7 @@ public class DemineurPainter implements GamePainter {
 		int alphaCadre = 140 + (int) (80 * Math.sin(maintenant / 250.0));
 		g.setColor(new Color(255, 220, 0, Math.max(60, Math.min(255, alphaCadre))));
 		g.drawRect(x + 1, y + 1, TAILLE_CASE - 2, TAILLE_CASE - 2);
-		Plombier.dessiner(g, x, y, maintenant, Plombier.Type.HEROS);
+		Plombier.dessiner(g, x, y, maintenant);
 	}
 
 	// MODIF : en-tete en forme de tuyau, avec de l'eau qui coule (lueurs qui defilent)
