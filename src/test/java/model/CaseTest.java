@@ -9,7 +9,7 @@ public class CaseTest {
     // Vérifie l'initialisation du constructeur
     @Test
     void testConstructeur() {
-        Case c = new Case(true, 2, 3, "case.png");
+        Case c = new Case(true, 2, 3, "case.png", null);
 
         assertFalse(c.getDecouvert());
         assertTrue(c.getAccessible());
@@ -22,7 +22,7 @@ public class CaseTest {
     // Vérifie que la case peut être découverte
     @Test
     void testSetDecouvert() {
-        Case c = new Case(true, 0, 0, "case.png");
+        Case c = new Case(true, 0, 0, "case.png", null);
 
         c.setDecouvert();
 
@@ -32,7 +32,7 @@ public class CaseTest {
     // Vérifie la modification de l'accessibilité
     @Test
     void testSetAccessible() {
-        Case c = new Case(true, 0, 0, "case.png");
+        Case c = new Case(true, 0, 0, "case.png", null);
 
         c.setAccessible(false);
 
@@ -46,7 +46,7 @@ public class CaseTest {
     // Vérifie que le drapeau peut être posé et retiré
     @Test
     void testSetDrapeau() {
-        Case c = new Case(true, 0, 0, "case.png");
+        Case c = new Case(true, 0, 0, "case.png", null);
 
         assertFalse(c.getDrapeau());
 
@@ -60,7 +60,7 @@ public class CaseTest {
     // Vérifie la modification des coordonnées
     @Test
     void testSetCoordonnees() {
-        Case c = new Case(true, 0, 0, "case.png");
+        Case c = new Case(true, 0, 0, "case.png", null);
 
         c.setCoordX(4);
         c.setCoordY(5);
@@ -72,7 +72,7 @@ public class CaseTest {
     // Vérifie la modification du sprite
     @Test
     void testSetSprite() {
-        Case c = new Case(true, 0, 0, "case.png");
+        Case c = new Case(true, 0, 0, "case.png", null);
 
         c.setSprite("mine.png");
 
