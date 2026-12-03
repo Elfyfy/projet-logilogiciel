@@ -22,7 +22,7 @@ public class DemineurGame implements Game {
 	private boolean[][] ecrous;
 	private int nbEcrousRecuperes = 0;
 	private Chronometre chronometre; 
-	private Bomb[] bombes;
+	private CaseBombe[] bombes;
 	private boolean isOver;
 	private Character hero;
 
@@ -125,8 +125,9 @@ public class DemineurGame implements Game {
 		this.joueurLigne = 0;
 		this.joueurColonne = 0;
 		this.chronometre = new Chronometre();
-		this.bombes = new Bomb[1];
-		this.bombes[0] = new Bomb(lignes,colonnes,null,1,null);
+		this.bombes = new CaseBombe[1];
+		int[][] zone = new int[1][2]; zone[0][0] = 0; zone[0][1] = 0;
+		this.bombes[0] = new CaseBombe(lignes,colonnes,0,zone,this);
 		this.isOver = false;
 		this.isWon = false;      
 		this.retourMenu = false;  
@@ -315,7 +316,7 @@ public class DemineurGame implements Game {
 	public int getNbMines() { return nbMines; }
 	public int getMinesRestantes() { return nbMines - getNbDrapeaux(); }
 	public int getNbDrapeaux() { return NbDrapeaux(); }
-	public Bomb[] getBomb() {return this.bombes;}
+	public CaseBombe[] getBomb() {return this.bombes;}
 	public int getNbBombes() {return this.bombes.length;}
 	public boolean getIsOver() {return this.isOver;}
 	public Character getHero() {return this.hero;}
@@ -388,7 +389,7 @@ public class DemineurGame implements Game {
 			return false; // MODIF : on reste affiché pour l'explosion / la victoire
 		} else {
 			for (int i = 0; i < this.bombes.length; i++) {
-				Bomb bombe = this.bombes[i];
+				CaseBombe bombe = this.bombes[i];
 				if (!bombe.getBlown()) {return false;}
 			} return true;
 		}
