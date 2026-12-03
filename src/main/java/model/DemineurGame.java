@@ -22,7 +22,7 @@ public class DemineurGame implements Game {
 	private boolean[][] ecrous;
 	private int nbEcrousRecuperes = 0;
 	private Chronometre chronometre; 
-	private Bomb[] bombes;
+	private CaseBombe[] bombes;
 	private boolean isOver;
 	private Character hero;
 
@@ -82,6 +82,11 @@ public class DemineurGame implements Game {
 		curseurLigne = joueurLigne;
     	curseurColonne = joueurColonne;
 		ramasserEcrou(joueurLigne, joueurColonne);
+
+		// On decompte le delai des bombes actives
+		for (CaseBombe bombe : this.bombes) {
+			bombe.countDown();
+		}
 	}
 	public DemineurGame(int lignes, int colonnes, int nbMines) {
 		this.lignes = lignes;
@@ -125,8 +130,9 @@ public class DemineurGame implements Game {
 		this.joueurLigne = 0;
 		this.joueurColonne = 0;
 		this.chronometre = new Chronometre();
-		this.bombes = new Bomb[1];
-		this.bombes[0] = new Bomb(lignes,colonnes,null,1,null);
+		this.bombes = new CaseBombe[1];
+		int[][] zone = new int[1][2]; zone[0][0] = 0; zone[0][1] = 0;
+		this.bombes[0] = new CaseBombe(lignes,colonnes,0,zone,this);
 		this.isOver = false;
 		this.isWon = false;      
 		this.retourMenu = false;  
@@ -209,14 +215,14 @@ public class DemineurGame implements Game {
 			for(int l=0;l<lignes;l++){for(int c=0;c<colonnes;c++){if(verif[l][c][0]==0){keep=true;}}}
 			if(keep==false){
 				for(int l=0;l<lignes;l++){for(int c=0;c<colonnes;c++){
-					if(verif[l][c][3]==1){grille[l][c]=new CaseMinee(c,l);}}} } } }
+					if(verif[l][c][3]==1){grille[l][c]=new CaseMinee(c,l,this);}}} } } }
 
 	// Toutes les cases encore vides deviennent des CaseLibre
 	private void creerCasesLibres() {
 		for (int l = 0; l < lignes; l++) {
 			for (int c = 0; c < colonnes; c++) {
 				if (grille[l][c] == null) {
-					grille[l][c] = new CaseLibre(c, l, "");
+					grille[l][c] = new CaseLibre(c,l,this);
 				}
 			}
 		}
@@ -251,6 +257,9 @@ public class DemineurGame implements Game {
 			declencherDefaite(l, c);
 			return;
 		}
+		if (cible instanceof CaseBombe) {
+			((CaseBombe) cible).setActive(true);
+		}
 		chronometre.demarrer();
 		cible.setDecouvert();
 		if (cible instanceof CaseLibre && ((CaseLibre) cible).getNMines() == 0) {
@@ -264,7 +273,7 @@ public class DemineurGame implements Game {
 	}
 
 	// AJOUT : défaite = on mémorise où et quand, puis on révèle toutes les mines
-	private void declencherDefaite(int l, int c) {
+	public void declencherDefaite(int l, int c) {
 		isOver = true;
 		SoundManager.playSound("explosion.wav");
 		chronometre.arreter();
@@ -315,7 +324,7 @@ public class DemineurGame implements Game {
 	public int getNbMines() { return nbMines; }
 	public int getMinesRestantes() { return nbMines - getNbDrapeaux(); }
 	public int getNbDrapeaux() { return NbDrapeaux(); }
-	public Bomb[] getBomb() {return this.bombes;}
+	public CaseBombe[] getBomb() {return this.bombes;}
 	public int getNbBombes() {return this.bombes.length;}
 	public boolean getIsOver() {return this.isOver;}
 	public Character getHero() {return this.hero;}
@@ -388,7 +397,7 @@ public class DemineurGame implements Game {
 			return false; // MODIF : on reste affiché pour l'explosion / la victoire
 		} else {
 			for (int i = 0; i < this.bombes.length; i++) {
-				Bomb bombe = this.bombes[i];
+				CaseBombe bombe = this.bombes[i];
 				if (!bombe.getBlown()) {return false;}
 			} return true;
 		}

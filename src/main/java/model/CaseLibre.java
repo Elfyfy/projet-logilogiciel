@@ -3,8 +3,8 @@ package model;
 public class CaseLibre extends Case {
     private int nMines;
 
-    public CaseLibre(int x, int y,String affichage) {
-        super(true,x,y,affichage);
+    public CaseLibre(int x, int y,DemineurGame jeu) {
+        super(true,x,y,"case libre",jeu);
         nMines = 0;
     }
 
