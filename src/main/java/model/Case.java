@@ -8,35 +8,28 @@ public class Case {
     private int coordY;
     private String sprite;
 
+    private DemineurGame jeu;
+
     // Constructeurs de la classe
-    public Case(boolean acces,int x,int y,String affichage) {
+    public Case(boolean acces,int x,int y,String affichage,DemineurGame jeu) {
         decouvert = false;
         accessible = acces;
         drapeau = false;
         coordX = x;
         coordY = y;
         sprite = affichage;
+
+        this.jeu  = jeu;
     }
 
     // Getter des attributs
-    public boolean getDecouvert() {
-        return decouvert;
-    }
-    public boolean getAccessible() {
-        return accessible;
-    }
-    public boolean getDrapeau() {
-        return drapeau; 
-    }
-    public int getCoordX() {
-        return coordX;
-    }
-    public int getCoordY() {
-        return coordY;
-    }
-    public String getSprite() {
-        return sprite;
-    }
+    public boolean getDecouvert() {return decouvert;}
+    public boolean getAccessible() {return accessible;}
+    public boolean getDrapeau() {return drapeau;}
+    public int getCoordX() {return coordX;}
+    public int getCoordY() {return coordY;}
+    public String getSprite() {return sprite;}
+    public DemineurGame getJeu() {return this.jeu;}
    
     // Setter des attributs
     public void setDecouvert() {

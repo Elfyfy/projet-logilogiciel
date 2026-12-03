@@ -35,7 +35,6 @@ public class DemineurPainter implements GamePainter {
 
 	private DemineurGame jeu;
 	private Theme theme;
-	private Flammes flammes;
 	private boolean dernierNiveau = false; // vrai au 9e niveau du mode histoire
 	private final Confettis confettis = new Confettis();
 
@@ -57,7 +56,7 @@ public class DemineurPainter implements GamePainter {
 	public DemineurPainter(DemineurGame jeu, Theme theme) {
 		this.jeu = jeu;
 		this.theme = theme;
-		this.flammes = theme.flammes ? new Flammes() : null;
+
 	}
 
 	public void setDernierNiveau(boolean dernierNiveau) {
@@ -66,7 +65,6 @@ public class DemineurPainter implements GamePainter {
 
 	@Override
 	public void draw(BufferedImage im) {
-		if (flammes != null) flammes.avancer();
 		long maintenant = System.currentTimeMillis(); // MODIF : horloge des animations
 		majEtatPlots(maintenant);
 		Graphics2D crayon = (Graphics2D) im.getGraphics();
@@ -86,10 +84,10 @@ public class DemineurPainter implements GamePainter {
 		String temps = jeu.getChronometre().getTempsFormate();
 		crayon.drawString("Temps : " + temps, 10, 23);
 
-		// Compteur de plots et d'écrous à droite
 		String infos = "Plots : " + jeu.getNbDrapeaux()
 				+ "/" + jeu.getNbMines()
-				+ "   Ecrous : " + jeu.getNbEcrousRecuperes();
+				+ "   Ecrous : " + jeu.getNbEcrousRecuperes()
+				+ "   E : Detecteur";
 
 		int largeurTexte = crayon.getFontMetrics().stringWidth(infos);
 
@@ -149,12 +147,16 @@ public class DemineurPainter implements GamePainter {
 				} else if (case_.getDrapeau()) {
 					dessinerPlot(crayon, x, y, maintenant, decalage, tempsPose[l][c]); // MODIF : plot avec gyrophare + animation de pose
 				}
-				if (case_.getDecouvert() && jeu.aEcrou(l, c)) {
+								if (case_.getDecouvert() && jeu.aEcrou(l, c)) {
     				Ecrou.dessiner(crayon, x, y, maintenant, decalage);
 				}
 				crayon.drawString(texte, x + 10, y + 21);
 				crayon.setColor(theme.entete);
 				crayon.drawRect(x, y, TAILLE_CASE, TAILLE_CASE);
+				if (jeu.estMineDetectee(l, c)) {
+					crayon.setColor(new Color(255, 0, 0, 120));
+					crayon.fillRect(x+2, y+2, TAILLE_CASE-2, TAILLE_CASE-2);
+				}
 			}
 		}
 
@@ -267,8 +269,8 @@ public class DemineurPainter implements GamePainter {
 			}
 		}
 	}
-	
 
+	
 
 	// MODIF : le plot tombe du ciel, rebondit, projette une onde et des etincelles, gyrophare allume
 	private void dessinerPlot(Graphics2D g, int x, int y, long maintenant, int decalage, long tPose) {
@@ -464,9 +466,7 @@ public class DemineurPainter implements GamePainter {
 
 	@Override
 	public void dessinerFond(Graphics2D g, int largeurEcran, int hauteurEcran, int xJeu, int largeurJeu) {
-		// MODIF : decor de salle des machines (mur de briques, tuyaux, vannes, manometre)
 		dessinerDecor(g, largeurEcran, hauteurEcran, xJeu, largeurJeu);
-		if (flammes != null) flammes.dessiner(g, largeurEcran, hauteurEcran, xJeu, largeurJeu);
 	}
 
 	// MODIF : decor de fond dans le theme plomberie

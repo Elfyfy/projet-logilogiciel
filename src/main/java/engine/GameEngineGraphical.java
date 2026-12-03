@@ -31,7 +31,7 @@ public class GameEngineGraphical {
 	/**
 	 * true : plein ecran / false : fenetre normale
 	 */
-	private boolean pleinEcran = true;
+	private final boolean pleinEcran;
 
 	/**
 	 * construit un moteur
@@ -44,21 +44,10 @@ public class GameEngineGraphical {
 	 *            controlleur a utiliser
 	 *            
 	 */
-	public GameEngineGraphical(Game game, GamePainter gamePainter, GameController gameController) {
-		// creation du game
+	public GameEngineGraphical(Game game, GamePainter gamePainter, GameController gameController, boolean pleinEcran) {
 		this.game = game;
 		this.gamePainter = gamePainter;
 		this.gameController = gameController;
-	}
-
-	/**
-	 * construit un moteur en precisant le mode d'affichage
-	 *
-	 * @param pleinEcran
-	 *            true pour le plein ecran, false pour une fenetre
-	 */
-	public GameEngineGraphical(Game game, GamePainter gamePainter, GameController gameController, boolean pleinEcran) {
-		this(game, gamePainter, gameController);
 		this.pleinEcran = pleinEcran;
 	}
 

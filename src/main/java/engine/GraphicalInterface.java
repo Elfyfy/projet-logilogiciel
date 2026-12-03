@@ -1,30 +1,22 @@
 package engine;
 
-import java.awt.Dimension;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
-import java.awt.Rectangle;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
-public class GraphicalInterface {
+import view.MenuPrincipal;
 
-	// marge (en pixels) autour du plateau en mode fenêtré
-	private static final int MARGE_FENETRE = 80;
+public class GraphicalInterface {
 
 	private DrawingPanel panel;
 	private JFrame frame;
 	private GraphicsDevice ecran;
 	private final boolean pleinEcran;                 // AJOUT : mode d'affichage choisi dans le menu
 	private volatile boolean fermee = false;          // AJOUT : true si le joueur ferme la fenêtre (croix)
-
-	/** Ancien constructeur : plein écran par défaut. */
-	public GraphicalInterface(GamePainter gamePainter, GameController gameController) {
-		this(gamePainter, gameController, true);
-	}
 
 	public GraphicalInterface(GamePainter gamePainter, GameController gameController, boolean pleinEcran) {
 		this.pleinEcran = pleinEcran;
@@ -61,14 +53,7 @@ public class GraphicalInterface {
 				this.frame.setVisible(true);
 			}
 		} else {
-			// fenêtre normale (barre de titre, redimensionnable) à la taille du plateau + une marge
-			Rectangle utile = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
-			int largeur = Math.min(gamePainter.getWidth() + MARGE_FENETRE, utile.width - 40);
-			int hauteur = Math.min(gamePainter.getHeight() + MARGE_FENETRE, utile.height - 60);
-			this.panel.setPreferredSize(new Dimension(largeur, hauteur));
-			this.frame.setResizable(true);
-			this.frame.pack();
-			this.frame.setLocationRelativeTo(null);
+			this.frame.setBounds(MenuPrincipal.zoneFenetre());
 			this.frame.setVisible(true);
 		}
 

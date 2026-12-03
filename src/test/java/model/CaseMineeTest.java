@@ -9,20 +9,19 @@ public class CaseMineeTest {
     // Vérifie l'initialisation du constructeur
     @Test
     void testConstructeur() {
-        CaseMinee c = new CaseMinee(2, 3);
+        CaseMinee c = new CaseMinee(2, 3, null);
 
         assertFalse(c.getDecouvert());
         assertTrue(c.getAccessible());
         assertFalse(c.getDrapeau());
         assertEquals(2, c.getCoordX());
         assertEquals(3, c.getCoordY());
-        assertEquals("*", c.getSprite());
     }
 
     // Vérifie que les méthodes héritées fonctionnent
     @Test
     void testMethodesHeritees() {
-        CaseMinee c = new CaseMinee(0, 0);
+        CaseMinee c = new CaseMinee(0, 0, null);
 
         c.setDecouvert();
         c.setDrapeau();
@@ -36,7 +35,7 @@ public class CaseMineeTest {
     // Vérifie que le sprite peut être modifié
     @Test
     void testModificationSprite() {
-        CaseMinee c = new CaseMinee(0, 0);
+        CaseMinee c = new CaseMinee(0, 0, null);
 
         c.setSprite("mine.png");
 

@@ -26,7 +26,7 @@ public class Main {
 		DemineurGame game = new DemineurGame(dim[0], dim[1], nbMines);
 		game.setNiveauSeul(true);
 		DemineurPainter painter = new DemineurPainter(game, Theme.pour(niveau));
-		new GameEngineGraphical(game, painter, new DemineurController()).run();
+		new GameEngineGraphical(game, painter, new DemineurController(), MenuPrincipal.isPleinEcran()).run();
 	}
 	private static void jouerHistoire() throws InterruptedException {
 		int niveau = 0;
@@ -48,7 +48,7 @@ public class Main {
 			game.setNiveauSuivantPossible(true);
 			DemineurPainter painter = new DemineurPainter(game, Theme.pour(niveau));
 			painter.setDernierNiveau(dernier);
-			new GameEngineGraphical(game, painter, new DemineurController()).run();
+			new GameEngineGraphical(game, painter, new DemineurController(), MenuPrincipal.isPleinEcran()).run();
 
 			if (game.getNiveauSuivant()) {
 				if (dernier) {
