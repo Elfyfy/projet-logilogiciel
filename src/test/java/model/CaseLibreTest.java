@@ -9,7 +9,7 @@ public class CaseLibreTest {
     // Vérifie l'initialisation du constructeur
     @Test
     void testConstructeur() {
-        CaseLibre c = new CaseLibre(2, 3, "case.png");
+        CaseLibre c = new CaseLibre(2, 3, null);
 
         assertEquals(0, c.getNMines());
         assertFalse(c.getDecouvert());
@@ -17,13 +17,12 @@ public class CaseLibreTest {
         assertFalse(c.getDrapeau());
         assertEquals(2, c.getCoordX());
         assertEquals(3, c.getCoordY());
-        assertEquals("case.png", c.getSprite());
     }
 
     // Vérifie la modification du nombre de mines voisines
     @Test
     void testSetNMines() {
-        CaseLibre c = new CaseLibre(0, 0, "case.png");
+        CaseLibre c = new CaseLibre(0, 0, null);
 
         c.setNMines(3);
 
@@ -33,7 +32,7 @@ public class CaseLibreTest {
     // Vérifie qu'une case libre peut avoir zéro mine voisine
     @Test
     void testAucuneMineVoisine() {
-        CaseLibre c = new CaseLibre(0, 0, "case.png");
+        CaseLibre c = new CaseLibre(0, 0, null);
 
         assertEquals(0, c.getNMines());
     }
@@ -41,7 +40,7 @@ public class CaseLibreTest {
     // Vérifie que les méthodes héritées fonctionnent
     @Test
     void testMethodesHeritees() {
-        CaseLibre c = new CaseLibre(1, 1, "case.png");
+        CaseLibre c = new CaseLibre(1, 1, null);
 
         c.setDecouvert();
         c.setDrapeau();

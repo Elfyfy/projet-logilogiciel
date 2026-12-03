@@ -11,7 +11,7 @@ public class MenuPrincipal extends JDialog {
 
 	public static class Parametres {
 		public final int niveau, taille, lignes, colonnes, nbMines;
-		public final boolean pleinEcran; // mode d'affichage choisi dans le menu
+		public final boolean pleinEcran; 
 		public final boolean histoire;
 
 		private Parametres(int niveau, int taille, int lignes, int colonnes, int nbMines, boolean pleinEcran, boolean histoire) {

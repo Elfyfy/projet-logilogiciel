@@ -7,8 +7,8 @@ public class CaseBombe extends Case {
     private boolean active; 
     private boolean blown;
 
-    public CaseBombe(int l, int c, int delai, int[][] zone) {
-        super(false,l,c,"bombe");
+    public CaseBombe(int l, int c, int delai, int[][] zone,DemineurGame jeu) {
+        super(false,l,c,"bombe",jeu);
         this.delai = delai;
         this.zone = zone;
         this.active = false;
@@ -17,11 +17,26 @@ public class CaseBombe extends Case {
     
     // Methodes
     public void countDown() {
-        if (this.delai == 0) {
-            this.active = true;
-        } else {
-            this.delai--;
+        if (this.active) {
+            if (this.delai == 0) {
+                this.explose();
+            } else {
+                this.delai--;
+            }
         }
+    }
+
+    public void explose() {
+        int x=this.getCoordX(), y=this.getCoordY();
+        int xh=this.getJeu().getJoueurLigne(), yh=this.getJeu().getJoueurColonne();
+        for (int k = 0; k < this.zone.length; k++) {
+            int dx=this.zone[k][0], dy=this.zone[k][1];
+            if ((xh == x+dx) && (yh == y+dy)) {
+                this.getJeu().declencherDefaite(xh,yh);
+            }
+        }
+        this.setActive(false);
+        this.setBlown(true);
     }
 
     // Getter et setter
