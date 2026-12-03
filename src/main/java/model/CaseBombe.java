@@ -19,7 +19,7 @@ public class CaseBombe extends Case {
     public void countDown() {
         if (this.active) {
             if (this.delai == 0) {
-                
+                this.explose();
             } else {
                 this.delai--;
             }
