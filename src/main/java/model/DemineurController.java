@@ -37,23 +37,6 @@ public class DemineurController implements GameController {
 		}
 		int touche = Commandes.identifiant(e);
 
-		// ZQSD : déplacement du personnage
-		switch (e.getKeyCode()) {
-			case KeyEvent.VK_Z:
-				commandeEnCours = Cmd.Z;
-				return;
-			case KeyEvent.VK_Q:
-				commandeEnCours = Cmd.Q;
-				return;
-			case KeyEvent.VK_S:
-				commandeEnCours = Cmd.S;
-				return;
-			case KeyEvent.VK_D:
-				commandeEnCours = Cmd.D;
-				return;
-		}
-
-		// Flèches, drapeau et creusage
 		Cmd action = Commandes.getAction(touche);
 		if (action != null) {
 			commandeEnCours = action;

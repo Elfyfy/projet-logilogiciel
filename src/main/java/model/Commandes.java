@@ -1,4 +1,3 @@
-
 package model;
 
 import java.awt.event.KeyEvent;
@@ -8,21 +7,22 @@ public class Commandes {
 
     // Actions configurables par le joueur
     public static final Cmd[] ACTIONS = {
-        Cmd.UP, Cmd.DOWN, Cmd.LEFT, Cmd.RIGHT,
+        Cmd.Z, Cmd.UP, Cmd.S, Cmd.DOWN,
+        Cmd.Q, Cmd.LEFT, Cmd.D, Cmd.RIGHT,
         Cmd.FLAG, Cmd.REVEAL, Cmd.DETECTEUR
     };
 
     public static final String[] NOMS = {
-        "HAUT", "BAS", "GAUCHE", "DROITE",
+        "HAUT", "HAUT", "BAS", "BAS",
+        "GAUCHE", "GAUCHE", "DROITE", "DROITE",
         "DRAPEAU", "CREUSER", "DETECTER"
     };
 
-    // Les flèches remplacent ZQSD pour le curseur
     private static final int[] DEFAUT = {
-        -KeyEvent.VK_UP,
-        -KeyEvent.VK_DOWN,
-        -KeyEvent.VK_LEFT,
-        -KeyEvent.VK_RIGHT,
+        'z', -KeyEvent.VK_UP,
+        's', -KeyEvent.VK_DOWN,
+        'q', -KeyEvent.VK_LEFT,
+        'd', -KeyEvent.VK_RIGHT,
         'f',
         ' ',
         'e'
