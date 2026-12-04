@@ -26,13 +26,21 @@ public class SoundManager {
     }
 
     public static void playMusic(String fichier) {
-        System.out.println("playMusic : " + fichier);
         if (fichier.equals(musiqueCourante) && musique != null) return;
         stopMusic();
         try {
-            java.net.URL url = SoundManager.class.getResource("/sounds/" + fichier);
-            System.out.println("ressource : " + url);
-            AudioInputStream audio = AudioSystem.getAudioInputStream(url);
+            AudioInputStream source = AudioSystem.getAudioInputStream(
+                SoundManager.class.getResource("/sounds/" + fichier)
+            );
+            AudioFormat f = source.getFormat();
+            AudioInputStream audio = source;
+            if (f.getSampleSizeInBits() != 16) {
+                AudioFormat cible = new AudioFormat(
+                    AudioFormat.Encoding.PCM_SIGNED, f.getSampleRate(), 16,
+                    f.getChannels(), f.getChannels() * 2, f.getSampleRate(), false
+                );
+                audio = AudioSystem.getAudioInputStream(cible, source);
+            }
             musique = AudioSystem.getClip();
             musique.open(audio);
             appliquerVolumeMusique();

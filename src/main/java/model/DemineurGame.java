@@ -103,7 +103,6 @@ public class DemineurGame implements Game {
 		this.colonnes = colonnes;
 		this.nbMines = nbMines;
 		initialiser();
-		SoundManager.playMusic("jeu.wav");
 	}
 	
 	private void placerBombes() {

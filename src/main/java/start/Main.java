@@ -39,7 +39,7 @@ public class Main {
 		while (enchainer) {
 			int numero = niveau * 3 + taille;
 			boolean dernier = (numero == 8);
-
+			SoundManager.playMusic("jeu.wav");
 			Histoire.avantNiveau(numero);
 
 			int[] dim = MenuPrincipal.dimensionsPourTaille(taille);
@@ -49,7 +49,6 @@ public class Main {
 			game.setNiveauSuivantPossible(true);
 			DemineurPainter painter = new DemineurPainter(game, Theme.pour(niveau));
 			painter.setDernierNiveau(dernier);
-			SoundManager.playMusic("jeu.wav");
 			new GameEngineGraphical(game, painter, new DemineurController(), MenuPrincipal.isPleinEcran()).run();
 
 			if (game.getNiveauSuivant()) {
