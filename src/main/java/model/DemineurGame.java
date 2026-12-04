@@ -111,13 +111,7 @@ public class DemineurGame implements Game {
 		Collections.shuffle(positions);
 		int nombre = Math.min(NB_BOMBES, positions.size());
 		bombes = new CaseBombe[nombre];
-		int[][] zoneCroix = {
-			{0, 0},
-			{-1, 0},
-			{1, 0},
-			{0, -1},
-			{0, 1}
-		};
+		int[][] zoneCroix = creerZoneAleatoire();
 		for (int i = 0; i < nombre; i++) {
 			int l = positions.get(i)[0];
 			int c = positions.get(i)[1];
@@ -268,6 +262,24 @@ public class DemineurGame implements Game {
 				}
 			}
 		}
+	}
+
+	private int[][] creerZoneAleatoire() {
+		ArrayList<int[]> positions = new ArrayList<>();
+		for (int dl = -2; dl <= 2; dl++) {
+			for (int dc = -2; dc <= 2; dc++) {
+				if (dl * dl + dc * dc <= 4) {
+					positions.add(new int[]{dl, dc});
+				}
+			}
+		}
+		Collections.shuffle(positions);
+		int nombre = 7;
+		int[][] zone = new int[nombre][2];
+		for (int i = 0; i < nombre; i++) {
+			zone[i] = positions.get(i);
+		}
+		return zone;
 	}
 
 	private void calculerVoisines() {
