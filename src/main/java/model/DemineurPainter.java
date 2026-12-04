@@ -110,6 +110,56 @@ public class DemineurPainter implements GamePainter {
         g.setStroke(new BasicStroke(1));
     }
 
+	// Affiche les mines classiques en bleu et les bombes spéciales en orange
+	private void dessinerIndices(Graphics2D g, int x, int y, CaseLibre caseLibre) {
+		int mines = caseLibre.getNMines();
+		int bombes = caseLibre.getNBombes();
+		if (mines == 0 && bombes == 0) {
+			return;
+		}
+		g.setFont(new Font("SansSerif", Font.BOLD, 14));
+		String texte = String.valueOf(mines + bombes);
+		if (mines > 0 && bombes > 0) {
+			g.setColor(new Color(190, 100, 255)); 
+		} else if (mines > 0) {
+			g.setColor(new Color(80, 170, 255)); 
+		} else {
+			g.setColor(new Color(255, 145, 40)); 
+		}
+		int largeur = g.getFontMetrics().stringWidth(texte);
+		g.drawString(texte, x + (TAILLE_CASE - largeur) / 2, y + 20);
+	}
+
+	private void dessinerZonesDangereuses(Graphics2D g, long maintenant) {
+		boolean clignote = (maintenant / 250) % 2 == 0;
+		for (int l = 0; l < jeu.getLignes(); l++) {
+			for (int c = 0; c < jeu.getColonnes(); c++) {
+				Case case_ = jeu.getCase(l, c);
+				if (case_ instanceof CaseBombe) {
+					CaseBombe bombe = (CaseBombe) case_;
+					if (!bombe.getActive() || bombe.getBlown()) {
+						continue;
+					}
+					int alpha = clignote ? 85 : 35;
+					for (int k = 0; k < bombe.getZone().length; k++) {
+						int ligne = l + bombe.getZone()[k][0];
+						int colonne = c + bombe.getZone()[k][1];
+						if (ligne < 0 || ligne >= jeu.getLignes()
+								|| colonne < 0 || colonne >= jeu.getColonnes()) {
+							continue;
+						}
+						int x = colonne * TAILLE_CASE;
+						int y = HAUTEUR_HEADER + ligne * TAILLE_CASE;
+						g.setColor(new Color(255, 30, 30, alpha));
+						g.fillRect(x + 2, y + 2, TAILLE_CASE - 4, TAILLE_CASE - 4);
+						g.setColor(new Color(255, 60, 60, 180));
+						g.drawRect(x + 2, y + 2, TAILLE_CASE - 4, TAILLE_CASE - 4);
+					}
+				}
+			}
+		}
+	}
+
 
 	@Override
 	public void draw(BufferedImage im) {
@@ -192,8 +242,7 @@ public class DemineurPainter implements GamePainter {
                         dessinerBombe(crayon, x, y,
                                 (CaseBombe) case_, maintenant);
                     } else if (case_ instanceof CaseLibre) {
-						int n = ((CaseLibre) case_).getNMines();
-						if (n > 0) texte = String.valueOf(n);
+						dessinerIndices(crayon, x, y, (CaseLibre) case_);
 					}
 				} else if (case_.getDrapeau()) {
 					dessinerPlot(crayon, x, y, maintenant, decalage, tempsPose[l][c]); // MODIF : plot avec gyrophare + animation de pose
@@ -211,7 +260,7 @@ public class DemineurPainter implements GamePainter {
 			}
 		}
 
-	
+		dessinerZonesDangereuses(crayon, maintenant);
 		// MODIF : le curseur est maintenant un vrai plombier dessiné (aucune image).
 		// Position du joueur
         int joueurL = jeu.getJoueurLigne();

@@ -17,7 +17,8 @@ public class DemineurGame implements Game {
 	private int curseurColonne = 0;
 	private int joueurLigne;
 	private int joueurColonne;
-	private int nbMines; 
+	private int nbMines;
+	private int nbBombes;
 	private static final int NB_ECROUS = 10;
 	private static final int NB_BOMBES = 3;
 	private boolean[][] ecrous;
@@ -126,6 +127,7 @@ public class DemineurGame implements Game {
 			grille[l][c] = bombe;
 			bombes[i] = bombe;
 		}
+		nbBombes = nombre;
 	}
 
 	private void placerEcrous() {
@@ -195,10 +197,10 @@ public class DemineurGame implements Game {
 
 		placerMines(nbMines, joueurLigne, joueurColonne);//pt de départ du joueur.euse
 		creerCasesLibres();
-		calculerVoisines();
 		initialiserDepart();
-		placerEcrous();
 		placerBombes();
+		calculerVoisines();
+		placerEcrous();
 	}
 
 	// AJOUT
@@ -285,18 +287,24 @@ public class DemineurGame implements Game {
 			for (int c = 0; c < colonnes; c++) {
 				if (!(grille[l][c] instanceof CaseLibre)) continue;
 
-				int compteur = 0;
+				int mines = 0;
+            	int bombes = 0;
 				for (int dl = -1; dl <= 1; dl++) {
 					for (int dc = -1; dc <= 1; dc++) {
 						if (dl == 0 && dc == 0) continue;
 						int nl = l + dl;
 						int nc = c + dc;
 						if (isDefined(nl,nc) && grille[nl][nc] instanceof CaseMinee) {
-							compteur++;
+							mines++;
+						}
+						if (isDefined(nl,nc) && grille[nl][nc] instanceof CaseBombe) {
+							bombes++;
 						}
 					}
 				}
-				((CaseLibre) grille[l][c]).setNMines(compteur);
+				CaseLibre caseLibre = (CaseLibre) grille[l][c];
+				caseLibre.setNMines(mines);
+				caseLibre.setNBombes(bombes);
 			}
 		}
 	}
@@ -314,7 +322,7 @@ public class DemineurGame implements Game {
 		}
 		chronometre.demarrer();
 		cible.setDecouvert();
-		if (cible instanceof CaseLibre && ((CaseLibre) cible).getNMines() == 0) {
+		if (cible instanceof CaseLibre && ((CaseLibre) cible).getNMines() == 0 && ((CaseLibre) cible).getNBombes() == 0) {
 			for (int dl = -1; dl <= 1; dl++) {
 				for (int dc = -1; dc <= 1; dc++) {
 					if (dl == 0 && dc == 0) continue;
