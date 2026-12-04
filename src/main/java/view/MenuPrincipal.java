@@ -4,10 +4,11 @@ import java.awt.*;
 import java.awt.event.*;
 import java.net.URL;
 import javax.swing.*;
-
+import engine.SoundManager;
 import model.Commandes;
 
 public class MenuPrincipal extends JDialog {
+	
 
 	public static class Parametres {
 		public final int niveau, taille, lignes, colonnes, nbMines;
@@ -133,6 +134,7 @@ public class MenuPrincipal extends JDialog {
 	}
 
 	public static Parametres afficher(boolean retourChoixNiveau) {
+		SoundManager.playMusic("menu.wav");
 		MenuPrincipal menu = new MenuPrincipal(null);
 		if (retourChoixNiveau) {
 			menu.ecran = PARTIE;

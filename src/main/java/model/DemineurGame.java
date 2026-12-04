@@ -102,7 +102,8 @@ public class DemineurGame implements Game {
 		this.lignes = lignes;
 		this.colonnes = colonnes;
 		this.nbMines = nbMines;
-		initialiser(); // MODIF : tout le reste est déplacé dans initialiser()
+		initialiser();
+		SoundManager.playMusic("jeu.wav");
 	}
 	
 	private void placerBombes() {
@@ -246,13 +247,13 @@ public class DemineurGame implements Game {
 	private void placerMines(int nbMines,int lDep,int cDep) {
 		boolean keep=true;Random alea=new Random();
 		int posees;int[][][] verif;
-		int essais=0; // AJOUT
-		nbMines=Math.min(nbMines,lignes*colonnes-4); // AJOUT : évite la boucle infinie si trop de mines (départ en coin)
-		this.nbMines=nbMines; // AJOUT : garde l'affichage cohérent
+		int essais=0;
+		nbMines=Math.min(nbMines,lignes*colonnes-4);
+		this.nbMines=nbMines;
 		while(keep){
-			essais++; // AJOUT
+			essais++;
 			posees=0;verif=new int[lignes][colonnes][4];boolean change=true;
-			verif[lDep][cDep][0]=2;//démarrer par un zéro
+			verif[lDep][cDep][0]=2;
 			while(posees<nbMines){
 				int l=alea.nextInt(lignes);int c=alea.nextInt(colonnes);
 				if((abs(l-lDep)<2)&&(abs(c-cDep)<2)) continue;
