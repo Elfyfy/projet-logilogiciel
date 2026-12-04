@@ -88,6 +88,13 @@ public class DemineurGame implements Game {
     	curseurColonne = joueurColonne;
 		ramasserEcrou(joueurLigne, joueurColonne);
 
+		// On decompte le delai des bombes actives
+		for (CaseBombe bombe : bombes) {
+			if (!isOver) {
+				bombe.countDown();
+			}
+		}
+
 		if (!isOver) {
 			verifierVictoire();
 		}
@@ -96,7 +103,7 @@ public class DemineurGame implements Game {
 		this.lignes = lignes;
 		this.colonnes = colonnes;
 		this.nbMines = nbMines;
-		initialiser(); // MODIF : tout le reste est déplacé dans initialiser()
+		initialiser();
 	}
 	
 	private void placerBombes() {
@@ -111,12 +118,18 @@ public class DemineurGame implements Game {
 		Collections.shuffle(positions);
 		int nombre = Math.min(NB_BOMBES, positions.size());
 		bombes = new CaseBombe[nombre];
-		int[][] zone = creerZoneAleatoire();
+		int[][] zoneCroix = {
+			{0, 0},
+			{-1, 0},
+			{1, 0},
+			{0, -1},
+			{0, 1}
+		};
 		for (int i = 0; i < nombre; i++) {
 			int l = positions.get(i)[0];
 			int c = positions.get(i)[1];
 			CaseBombe bombe = new CaseBombe(
-				l, c, DELAI, zone, this
+				l, c, DELAI, zoneCroix, this
 			);
 			grille[l][c] = bombe;
 			bombes[i] = bombe;
@@ -212,7 +225,6 @@ public class DemineurGame implements Game {
 		for(int i=l-1;i<l+2;i++){for(int j=c-1;j<c+2;j++) {
 				if((100*i+j!=100*l+c)&&isDefined(i,j)&&(verif[i][j][0]==k)){count++;}}}
 		return count;} //nb d'élément(s) k autour de la case (l,c)
-	//non-testée correctement
 
 	private int UnkAround(int l,int c,int[][][] verif){return KAround(0,l,c,verif);}
 	private int PndAround(int l,int c,int[][][] verif){return KAround(1,l,c,verif);}
@@ -220,13 +232,13 @@ public class DemineurGame implements Game {
 	private void placerMines(int nbMines,int lDep,int cDep) {
 		boolean keep=true;Random alea=new Random();
 		int posees;int[][][] verif;
-		int essais=0; // AJOUT
-		nbMines=Math.min(nbMines,lignes*colonnes-4); // AJOUT : évite la boucle infinie si trop de mines (départ en coin)
-		this.nbMines=nbMines; // AJOUT : garde l'affichage cohérent
+		int essais=0;
+		nbMines=Math.min(nbMines,lignes*colonnes-4);
+		this.nbMines=nbMines;
 		while(keep){
-			essais++; // AJOUT
+			essais++;
 			posees=0;verif=new int[lignes][colonnes][4];boolean change=true;
-			verif[lDep][cDep][0]=2;//démarrer par un zéro
+			verif[lDep][cDep][0]=2;
 			while(posees<nbMines){
 				int l=alea.nextInt(lignes);int c=alea.nextInt(colonnes);
 				if((abs(l-lDep)<2)&&(abs(c-cDep)<2)) continue;
@@ -263,24 +275,6 @@ public class DemineurGame implements Game {
 				}
 			}
 		}
-	}
-
-	private int[][] creerZoneAleatoire() {
-		ArrayList<int[]> positions = new ArrayList<>();
-		for (int dl = -2; dl <= 2; dl++) {
-			for (int dc = -2; dc <= 2; dc++) {
-				if (dl * dl + dc * dc <= 4) {
-					positions.add(new int[]{dl, dc});
-				}
-			}
-		}
-		Collections.shuffle(positions);
-		int nombre = 7;
-		int[][] zone = new int[nombre][2];
-		for (int i = 0; i < nombre; i++) {
-			zone[i] = positions.get(i);
-		}
-		return zone;
 	}
 
 	private void calculerVoisines() {
@@ -367,7 +361,7 @@ public class DemineurGame implements Game {
 				return;
 			}
 		}
-
+		
 		isWon = true;
 		chronometre.arreter();
 		tempsVictoire = System.currentTimeMillis();
@@ -426,14 +420,7 @@ public class DemineurGame implements Game {
 			retourMenu = true;
 			return;
 		}
-		if (!isOver && !isWon) {
-			for (CaseBombe bombe : bombes) {
-				bombe.actualiser();
-			}
-			if (!isOver) {
-				verifierVictoire();
-			}
-		}
+
 		if (isOver || isWon) {
 		if (cmd == Cmd.REJOUER) rejouer();
 		else if (cmd == Cmd.SUIVANT && isWon) {
