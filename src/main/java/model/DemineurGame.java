@@ -43,6 +43,7 @@ public class DemineurGame implements Game {
 	private boolean niveauSuivantPossible;
 	private boolean niveauSeul;
 	private static boolean moderateur = false;
+	private boolean bombesModoActivees = false;
 	public static void basculerModerateur() {
 		moderateur = !moderateur;
 	}
@@ -51,6 +52,14 @@ public class DemineurGame implements Game {
 			for (int c = 0; c < colonnes; c++) {
 				if (!(grille[l][c] instanceof CaseMinee) && !grille[l][c].getDecouvert()) {
 					grille[l][c].setDecouvert();
+				}
+			}
+		}
+		if (!bombesModoActivees) {
+			bombesModoActivees = true;
+			for (CaseBombe bombe : bombes) {
+				if (!bombe.getBlown()) {
+					bombe.setActive(true);
 				}
 			}
 		}
@@ -151,10 +160,10 @@ public class DemineurGame implements Game {
 	}
 
 	private void activerDetecteur() {
-		if (nbEcrousRecuperes < 10) {
+		if (nbEcrousRecuperes < 2) {
 			return;
 		}
-		nbEcrousRecuperes -=10;
+		nbEcrousRecuperes -=2;
 		detecteurActif = true;
 		minesDetectees = new boolean[lignes][colonnes];
 		for (int l = 0; l < lignes; l++) {
