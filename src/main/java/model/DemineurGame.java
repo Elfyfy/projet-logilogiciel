@@ -29,7 +29,7 @@ public class DemineurGame implements Game {
 	private Character hero;
 	private boolean detecteurActif = false;
 	private boolean[][] minesDetectees;
-	private static final int DELAI = 8;
+	private static final int DELAI = 5;
 
 	// AJOUT : infos pour l'explosion
 	private long tempsDefaite;
@@ -87,13 +87,6 @@ public class DemineurGame implements Game {
 		curseurLigne = joueurLigne;
     	curseurColonne = joueurColonne;
 		ramasserEcrou(joueurLigne, joueurColonne);
-
-		// On decompte le delai des bombes actives
-		for (CaseBombe bombe : bombes) {
-			if (!isOver) {
-				bombe.countDown();
-			}
-		}
 
 		if (!isOver) {
 			verifierVictoire();
@@ -419,6 +412,17 @@ public class DemineurGame implements Game {
 		if (cmd == Cmd.MENU) {
 			retourMenu = true;
 			return;
+		}
+
+		// Actualisation des bombes en temps réel
+		if (!isOver && !isWon) {
+			for (CaseBombe bombe : bombes) {
+				bombe.actualiser();
+			}
+
+			if (!isOver) {
+				verifierVictoire();
+			}
 		}
 
 		if (isOver || isWon) {

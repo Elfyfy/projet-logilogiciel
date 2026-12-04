@@ -65,7 +65,7 @@ public class CaseBombe extends Case {
     public void setZone(int[][] zone) {this.zone = zone;}
     public boolean getActive() {return this.active;}
     public void setActive(boolean b) {
-        if (active && !this.active && !blown) {
+        if (b && !this.active && !blown) {
             debutCompte = System.currentTimeMillis();
         } 
         this.active = b;
