@@ -29,7 +29,7 @@ public class DemineurGame implements Game {
 	private Character hero;
 	private boolean detecteurActif = false;
 	private boolean[][] minesDetectees;
-	private static final int DELAI = 5;
+	private static final int DELAI = 2;
 
 	// AJOUT : infos pour l'explosion
 	private long tempsDefaite;
