@@ -87,6 +87,13 @@ public class DemineurGame implements Game {
     	curseurColonne = joueurColonne;
 		ramasserEcrou(joueurLigne, joueurColonne);
 
+		// On decompte le delai des bombes actives
+		for (CaseBombe bombe : bombes) {
+			if (!isOver) {
+				bombe.countDown();
+			}
+		}
+
 		if (!isOver) {
 			verifierVictoire();
 		}
@@ -110,12 +117,18 @@ public class DemineurGame implements Game {
 		Collections.shuffle(positions);
 		int nombre = Math.min(NB_BOMBES, positions.size());
 		bombes = new CaseBombe[nombre];
-		int[][] zone = creerZoneAleatoire();
+		int[][] zoneCroix = {
+			{0, 0},
+			{-1, 0},
+			{1, 0},
+			{0, -1},
+			{0, 1}
+		};
 		for (int i = 0; i < nombre; i++) {
 			int l = positions.get(i)[0];
 			int c = positions.get(i)[1];
 			CaseBombe bombe = new CaseBombe(
-				l, c, 3, zone, this
+				l, c, 3, zoneCroix, this
 			);
 			grille[l][c] = bombe;
 			bombes[i] = bombe;
@@ -206,6 +219,11 @@ public class DemineurGame implements Game {
 	private boolean isDefined(int l,int c){return(l>-1)&&(c>-1)&&(l<lignes)&&(c<colonnes);}
 	// vérifie que la case l,c est valide dans la grille de jeu
 
+	private boolean changed(int[][][] verif){
+		for(int l=0;l<lignes;l++){for(int c=0;c<colonnes;c++){
+			if(verif[l][c][0]!=verif[l][c][1]){return true;}}
+		};return false;} //vérifie si verif a été modifiée lors de l'étape de vérification courante
+
 	private int KAround(int k,int l,int c,int[][][] verif){
 		int count=0;
 		for(int i=l-1;i<l+2;i++){for(int j=c-1;j<c+2;j++) {
@@ -215,6 +233,15 @@ public class DemineurGame implements Game {
 
 	private int UnkAround(int l,int c,int[][][] verif){return KAround(0,l,c,verif);}
 	private int PndAround(int l,int c,int[][][] verif){return KAround(1,l,c,verif);}
+//	private int SptAround(int l,int c,int[][][] verif){return KAround(2,l,c,verif);}
+
+//	private void KBetween(int k,int l1,int c1,int l2,int c2,int[][][] verif){}
+	private void sprint(int[][][] verif){
+		System.out.print('\n');
+		for(int l=0;l<lignes;l++){
+				for(int c=0;c<colonnes;c++){
+					System.out.print(verif[l][c][0]);}
+				System.out.print('\n');}}
 
 	private void placerMines(int nbMines,int lDep,int cDep) {
 		boolean keep=true;Random alea=new Random();
@@ -262,24 +289,6 @@ public class DemineurGame implements Game {
 				}
 			}
 		}
-	}
-
-	private int[][] creerZoneAleatoire() {
-		ArrayList<int[]> positions = new ArrayList<>();
-		for (int dl = -2; dl <= 2; dl++) {
-			for (int dc = -2; dc <= 2; dc++) {
-				if (dl * dl + dc * dc <= 4) {
-					positions.add(new int[]{dl, dc});
-				}
-			}
-		}
-		Collections.shuffle(positions);
-		int nombre = 7;
-		int[][] zone = new int[nombre][2];
-		for (int i = 0; i < nombre; i++) {
-			zone[i] = positions.get(i);
-		}
-		return zone;
 	}
 
 	private void calculerVoisines() {
@@ -366,7 +375,7 @@ public class DemineurGame implements Game {
 				return;
 			}
 		}
-
+		
 		isWon = true;
 		chronometre.arreter();
 		tempsVictoire = System.currentTimeMillis();
@@ -425,14 +434,7 @@ public class DemineurGame implements Game {
 			retourMenu = true;
 			return;
 		}
-		if (!isOver && !isWon) {
-			for (CaseBombe bombe : bombes) {
-				bombe.actualiser();
-			}
-			if (!isOver) {
-				verifierVictoire();
-			}
-		}
+
 		if (isOver || isWon) {
 		if (cmd == Cmd.REJOUER) rejouer();
 		else if (cmd == Cmd.SUIVANT && isWon) {
