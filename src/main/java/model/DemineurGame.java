@@ -29,6 +29,7 @@ public class DemineurGame implements Game {
 	private Character hero;
 	private boolean detecteurActif = false;
 	private boolean[][] minesDetectees;
+	private static final int DELAI = 8;
 
 	// AJOUT : infos pour l'explosion
 	private long tempsDefaite;
@@ -115,7 +116,7 @@ public class DemineurGame implements Game {
 			int l = positions.get(i)[0];
 			int c = positions.get(i)[1];
 			CaseBombe bombe = new CaseBombe(
-				l, c, 3, zone, this
+				l, c, DELAI, zone, this
 			);
 			grille[l][c] = bombe;
 			bombes[i] = bombe;
