@@ -88,8 +88,14 @@ public class DemineurGame implements Game {
 		ramasserEcrou(joueurLigne, joueurColonne);
 
 		// On decompte le delai des bombes actives
-		for (CaseBombe bombe : this.bombes) {
-			bombe.countDown();
+		for (CaseBombe bombe : bombes) {
+			if (!isOver) {
+				bombe.countDown();
+			}
+		}
+
+		if (!isOver) {
+			verifierVictoire();
 		}
 	}
 	public DemineurGame(int lignes, int colonnes, int nbMines) {
@@ -352,6 +358,10 @@ public class DemineurGame implements Game {
 
 	// AJOUT : victoire si toutes les cases non minées sont découvertes
 	private void verifierVictoire() {
+		if (isOver || isWon) {
+			return;
+		}
+
 		for (int l = 0; l < lignes; l++) {
 			for (int c = 0; c < colonnes; c++) {
 				if (!(grille[l][c] instanceof CaseMinee) && !grille[l][c].getDecouvert()) {
@@ -359,11 +369,13 @@ public class DemineurGame implements Game {
 				}
 			}
 		}
+
 		for (CaseBombe bombe : bombes) {
 			if (!bombe.getBlown()) {
 				return;
 			}
 		}
+		
 		isWon = true;
 		chronometre.arreter();
 		tempsVictoire = System.currentTimeMillis();
