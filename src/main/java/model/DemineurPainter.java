@@ -321,22 +321,7 @@ public class DemineurPainter implements GamePainter {
 		g.drawRect(x + 1, y + 1, TAILLE_CASE - 2, TAILLE_CASE - 2);
 		Plombier.dessiner(g, x, y, maintenant);
 	}
-	private void dessinerBombe(Graphics2D g, int x, int y, long maintenant, CaseBombe b) {
-		int cx = x + TAILLE_CASE / 2, cy = y + TAILLE_CASE / 2 + 2;
-		if (b.getBlown()) {
-			g.setColor(new Color(20, 20, 20, 200));
-			g.fillOval(cx - 9, cy - 7, 18, 14);
-			return;
-		}
-		g.setColor(new Color(35, 35, 40));   g.fillOval(cx - 9, cy - 8, 18, 18);
-		g.setColor(new Color(120, 120, 130)); g.fillOval(cx - 6, cy - 5, 5, 5);
-		g.setColor(new Color(170, 120, 60));  g.fillRect(cx + 3, cy - 12, 3, 5);
-		if (b.getActive()) {
-			if ((maintenant / 150) % 2 == 0) { g.setColor(Color.ORANGE); g.fillOval(cx + 1, cy - 17, 7, 7); }
-			g.setColor(Color.RED);
-			g.drawString(String.valueOf(b.getDelai()), cx - 4, cy + 5);
-		}
-	}
+	
 	// MODIF : en-tete en forme de tuyau, avec de l'eau qui coule (lueurs qui defilent)
 	private void dessinerTuyauEntete(Graphics2D g, long maintenant) {
 		int w = getWidth();
