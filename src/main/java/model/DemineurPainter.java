@@ -231,10 +231,6 @@ public class DemineurPainter implements GamePainter {
 					crayon.fillOval(x + TAILLE_CASE - 8, y + 5, 3, 3);
 					crayon.fillOval(x + 5, y + TAILLE_CASE - 8, 3, 3);
 					crayon.fillOval(x + TAILLE_CASE - 8, y + TAILLE_CASE - 8, 3, 3);
-					if (case_ instanceof CaseBombe) {
-						crayon.setColor(new Color(255, 255, 255, 70));
-						crayon.fillRect(x + 2, y + 2, TAILLE_CASE - 4, TAILLE_CASE - 4);
-					}
 				}
 				crayon.setColor(case_.getDecouvert() ? new Color(225, 232, 240) : theme.bordure);
 				String texte = "";
@@ -251,10 +247,8 @@ public class DemineurPainter implements GamePainter {
 				} else if (case_.getDrapeau()) {
 					dessinerPlot(crayon, x, y, maintenant, decalage, tempsPose[l][c]); // MODIF : plot avec gyrophare + animation de pose
 				}
-				else if (case_ instanceof CaseBombe) {          // AJOUT : bombe visible dès le début
-					dessinerBombe(crayon, x, y, maintenant, (CaseBombe) case_);
-				}
-								if (case_.getDecouvert() && jeu.aEcrou(l, c)) {
+				
+				if (case_.getDecouvert() && jeu.aEcrou(l, c)) {
     				Ecrou.dessiner(crayon, x, y, maintenant, decalage);
 				}
 				crayon.drawString(texte, x + 10, y + 21);

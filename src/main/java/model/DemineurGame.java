@@ -18,7 +18,6 @@ public class DemineurGame implements Game {
 	private int joueurLigne;
 	private int joueurColonne;
 	private int nbMines;
-	private int nbBombes;
 	private static final int NB_ECROUS = 10;
 	private static final int NB_BOMBES = 3;
 	private static final int MAX_ESSAIS = 2000;
@@ -128,7 +127,6 @@ public class DemineurGame implements Game {
 			grille[l][c] = bombe;
 			bombes[i] = bombe;
 		}
-		nbBombes = nombre;
 	}
 
 	private void placerEcrous() {
@@ -359,6 +357,11 @@ public class DemineurGame implements Game {
 				if (!(grille[l][c] instanceof CaseMinee) && !grille[l][c].getDecouvert()) {
 					return; // il reste une case sûre à découvrir
 				}
+			}
+		}
+		for (CaseBombe bombe : bombes) {
+			if (!bombe.getBlown()) {
+				return;
 			}
 		}
 		isWon = true;
