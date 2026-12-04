@@ -21,6 +21,7 @@ public class DemineurGame implements Game {
 	private int nbBombes;
 	private static final int NB_ECROUS = 10;
 	private static final int NB_BOMBES = 3;
+	private static final int MAX_ESSAIS = 2000;
 	private boolean[][] ecrous;
 	private int nbEcrousRecuperes = 0;
 	private Chronometre chronometre; 
@@ -241,7 +242,11 @@ public class DemineurGame implements Game {
 	private void placerMines(int nbMines,int lDep,int cDep) {
 		boolean keep=true;Random alea=new Random();
 		int posees;int[][][] verif;
+		int essais=0; // AJOUT
+		nbMines=Math.min(nbMines,lignes*colonnes-4); // AJOUT : évite la boucle infinie si trop de mines (départ en coin)
+		this.nbMines=nbMines; // AJOUT : garde l'affichage cohérent
 		while(keep){
+			essais++; // AJOUT
 			posees=0;verif=new int[lignes][colonnes][4];boolean change=true;
 			verif[lDep][cDep][0]=2;//démarrer par un zéro
 			while(posees<nbMines){
@@ -253,7 +258,6 @@ public class DemineurGame implements Game {
 					for(int i=l-1;i<l+2;i++){for(int j=c-1;j<c+2;j++){
 						if((100*i+j!=100*l+c)&&isDefined(i,j)){verif[i][j][2]++;}}} } }
 			while(change){
-				//for(int l=0;l<lignes;l++){for(int c=0;c<colonnes;c++){verif[l][c][1]=verif[l][c][0];}}
 				change=false;
 				for(int l=0;l<lignes;l++){for(int c=0;c<colonnes;c++){
 					if(verif[l][c][0]==2){
@@ -265,8 +269,9 @@ public class DemineurGame implements Game {
 							for(int i=l-1;i<l+2;i++){for(int j=c-1;j<c+2;j++){
 								if(isDefined(i,j)&&(verif[i][j][0]==0)){
 									verif[i][j][0]=1;change=true;}}} } }} } }
-			keep=false; //s'il reste une case unknown, les mines sont mal placées, et on continue
+			keep=false;
 			for(int l=0;l<lignes;l++){for(int c=0;c<colonnes;c++){if(verif[l][c][0]==0){keep=true;}}}
+			if(keep && essais>=MAX_ESSAIS) keep=false; // AJOUT : on abandonne et on garde cette grille
 			if(keep==false){
 				for(int l=0;l<lignes;l++){for(int c=0;c<colonnes;c++){
 					if(verif[l][c][3]==1){grille[l][c]=new CaseMinee(c,l,this);}}} } } }
