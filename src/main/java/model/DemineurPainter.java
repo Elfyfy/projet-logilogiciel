@@ -38,7 +38,7 @@ public class DemineurPainter implements GamePainter {
 	private boolean dernierNiveau = false; // vrai au 9e niveau du mode histoire
 	private final Confettis confettis = new Confettis();
 
-	// MODIF : suivi des plots pour animer leur pose
+	// suivi des plots pour animer leur pose
 	private static final long DUREE_POSE = 600;
 	private boolean[][] etatPlots;
 	private long[][] tempsPose;
@@ -63,54 +63,83 @@ public class DemineurPainter implements GamePainter {
 		this.dernierNiveau = dernierNiveau;
 	}
 
-    private void dessinerBombe(Graphics2D g, int x, int y, CaseBombe bombe, long maintenant) {
-        // Bombe explosée
-        if (bombe.getBlown()) {
-            g.setColor(new Color(255, 100, 0));
-            g.fillOval(x + 4, y + 4, 22, 22);
-            g.setColor(Color.YELLOW);
-            g.fillOval(x + 9, y + 9, 12, 12);
-            g.setColor(Color.WHITE);
-            g.drawLine(x + 2, y + 5, x + 7, y + 10);
-            g.drawLine(x + 24, y + 5, x + 19, y + 10);
-            g.drawLine(x + 2, y + 25, x + 7, y + 20);
-            g.drawLine(x + 24, y + 25, x + 19, y + 20);
-            return;
-        }
+	// Cuve sous pression : au repos elle est grise, une fois amorcee elle chauffe,
+	// laisse echapper de la vapeur et affiche son compte a rebours, puis elle eclate
+	private void dessinerCuve(Graphics2D g, int x, int y, CaseBombe cuve, long maintenant) {
+		if (cuve.getBlown()) {
+			// Cuve eclatee : morceaux de tole, jet d'eau et flaque
+			double pulse = Math.sin(maintenant / 250.0);
+			int largeur = (int) (22 + 3 * pulse);
+			g.setColor(new Color(EAU.getRed(), EAU.getGreen(), EAU.getBlue(), 170));
+			g.fillOval(x + 15 - largeur / 2, y + 22, largeur, 6);
+			g.setColor(TUYAU_SOMBRE);
+			g.fillRect(x + 5, y + 15, 5, 9);
+			g.fillRect(x + 20, y + 13, 5, 11);
+			g.setColor(TUYAU_CLAIR);
+			g.fillRect(x + 5, y + 15, 2, 9);
+			g.fillRect(x + 20, y + 13, 2, 11);
+			g.setColor(EAU_CLAIRE);
+			for (int k = -2; k <= 2; k++) {
+				double u = ((maintenant + k * 131L + 500) % 800) / 800.0;
+				double dx = k * 4 * u;
+				double dy = 23 - Math.sin(u * Math.PI) * (17 - Math.abs(k) * 3);
+				g.fillOval((int) (x + 15 + dx) - 1, (int) (y + dy) - 1, 3, 3);
+			}
+			return;
+		}
 
-        // Bombe normale
-        boolean active = bombe.getActive();
-        if (active) {
-            boolean flash = (maintenant / 200) % 2 == 0;
-            if (flash) {
-                g.setColor(new Color(255, 0, 0, 100));
-                g.fillOval(x + 1, y + 1, 28, 28);
-            }
-        }
-        g.setColor(active ? Color.RED : new Color(35, 35, 40));
-        g.fillOval(x + 6, y + 9, 19, 18);
-        g.setColor(active ? Color.ORANGE : new Color(100, 100, 110));
-        g.fillOval(x + 9, y + 11, 6, 6);
-        g.setColor(new Color(180, 130, 60));
-        g.setStroke(new BasicStroke(2));
-        g.drawLine(x + 17, y + 10, x + 20, y + 5);
-        g.setColor(Color.YELLOW);
-        g.fillOval(x + 18, y + 2, 5, 5);
+		Font ancienneFont = g.getFont();
+		boolean active = cuve.getActive();
+		if (active && (maintenant / 200) % 2 == 0) {
+			g.setColor(new Color(255, 60, 40, 90));
+			g.fillOval(x + 1, y + 1, 28, 28);
+		}
 
-        // Compte à rebours
-        if (active) {
-            g.setColor(Color.WHITE);
-            g.setFont(new Font("SansSerif", Font.BOLD, 13));
-            String texte = String.valueOf(bombe.getDelai());
-            int largeur = g.getFontMetrics().stringWidth(texte);
-            g.drawString(texte,
-                    x + (TAILLE_CASE - largeur) / 2,
-                    y + 26);
-        }
-        g.setStroke(new BasicStroke(1));
-    }
+		// Pieds et corps de la cuve
+		g.setColor(TUYAU_SOMBRE);
+		g.fillRect(x + 8, y + 25, 3, 3);
+		g.fillRect(x + 19, y + 25, 3, 3);
+		g.setColor(active ? new Color(150, 70, 60) : new Color(86, 94, 106));
+		g.fillRoundRect(x + 6, y + 8, 18, 18, 8, 8);
+		g.setColor(active ? new Color(235, 130, 100) : TUYAU_CLAIR);
+		g.fillRoundRect(x + 8, y + 10, 3, 14, 3, 3);
+		g.setColor(new Color(40, 46, 54));
+		g.drawRoundRect(x + 6, y + 8, 18, 18, 8, 8);
+		g.fillRect(x + 7, y + 12, 16, 1);
+		g.fillRect(x + 7, y + 23, 16, 1);
 
-	// Affiche les mines classiques en bleu et les bombes spéciales en orange
+		// Vanne sur le dessus
+		g.setColor(TUYAU_SOMBRE);
+		g.fillRect(x + 13, y + 4, 4, 5);
+		g.setColor(ROUGE_PLOMBIER);
+		g.fillRect(x + 10, y + 3, 10, 2);
+
+		// Ecran du compte a rebours
+		g.setColor(new Color(20, 24, 30));
+		g.fillRect(x + 9, y + 14, 12, 8);
+		if (active) {
+			g.setColor(new Color(255, 80, 60));
+			g.setFont(new Font("SansSerif", Font.BOLD, 9));
+			String texte = String.valueOf(cuve.getDelai());
+			int largeur = g.getFontMetrics().stringWidth(texte);
+			g.drawString(texte, x + (TAILLE_CASE - largeur) / 2, y + 21);
+
+			// Vapeur qui s'echappe de la vanne
+			for (int k = 0; k < 3; k++) {
+				float p = ((maintenant + k * 230L) % 700) / 700f;
+				int r = 1 + (int) (p * 3);
+				int alpha = (int) (170 * (1 - p));
+				g.setColor(new Color(235, 240, 245, alpha));
+				g.fillOval(x + 15 - r + (k - 1) * 3, y + 2 - (int) (p * 7) - r, 2 * r, 2 * r);
+			}
+		} else {
+			g.setColor(new Color(60, 170, 90));
+			g.fillRect(x + 11, y + 18, 8, 1);
+		}
+		g.setFont(ancienneFont);
+	}
+
+	// Affiche les fuites en bleu et les cuves sous pression en orange
 	private void dessinerIndices(Graphics2D g, int x, int y, CaseLibre caseLibre) {
 		int mines = caseLibre.getNMines();
 		int bombes = caseLibre.getNBombes();
@@ -130,30 +159,53 @@ public class DemineurPainter implements GamePainter {
 		g.drawString(texte, x + (TAILLE_CASE - largeur) / 2, y + 20);
 	}
 
+	// Zone qui sera inondee si la cuve eclate : eau qui ondule, bordure de balisage de chantier
+	private void dessinerCaseInondable(Graphics2D g, int x, int y, long maintenant, int alpha) {
+		java.awt.Stroke ancien = g.getStroke();
+		g.setColor(new Color(40, 150, 255, alpha));
+		g.fillRect(x + 2, y + 2, TAILLE_CASE - 4, TAILLE_CASE - 4);
+
+		g.setColor(new Color(220, 240, 255, 150));
+		int ox = (int) ((maintenant / 60) % 8);
+		for (int k = 0; k < 2; k++) {
+			int base = y + 11 + k * 9;
+			int px = x + 5;
+			int py = base + (int) Math.round(Math.sin((px - x + ox) / 2.0) * 1.5);
+			for (int i = x + 7; i <= x + 25; i += 2) {
+				int qy = base + (int) Math.round(Math.sin((i - x + ox) / 2.0) * 1.5);
+				g.drawLine(px, py, i, qy);
+				px = i;
+				py = qy;
+			}
+		}
+
+		g.setStroke(new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, new float[] {4f, 3f}, 0f));
+		g.setColor(new Color(255, 160, 40, 220));
+		g.drawRect(x + 2, y + 2, TAILLE_CASE - 4, TAILLE_CASE - 4);
+		g.setStroke(ancien);
+	}
+
 	private void dessinerZonesDangereuses(Graphics2D g, long maintenant) {
 		boolean clignote = (maintenant / 250) % 2 == 0;
 		for (int l = 0; l < jeu.getLignes(); l++) {
 			for (int c = 0; c < jeu.getColonnes(); c++) {
 				Case case_ = jeu.getCase(l, c);
 				if (case_ instanceof CaseBombe) {
-					CaseBombe bombe = (CaseBombe) case_;
-					if (!bombe.getActive() || bombe.getBlown()) {
+					CaseBombe cuve = (CaseBombe) case_;
+					if (!cuve.getActive() || cuve.getBlown()) {
 						continue;
 					}
-					int alpha = clignote ? 85 : 35;
-					for (int k = 0; k < bombe.getZone().length; k++) {
-						int ligne = l + bombe.getZone()[k][0];
-						int colonne = c + bombe.getZone()[k][1];
+					int alpha = clignote ? 95 : 45;
+					for (int k = 0; k < cuve.getZone().length; k++) {
+						int ligne = l + cuve.getZone()[k][0];
+						int colonne = c + cuve.getZone()[k][1];
 						if (ligne < 0 || ligne >= jeu.getLignes()
 								|| colonne < 0 || colonne >= jeu.getColonnes()) {
 							continue;
 						}
 						int x = colonne * TAILLE_CASE;
 						int y = HAUTEUR_HEADER + ligne * TAILLE_CASE;
-						g.setColor(new Color(255, 30, 30, alpha));
-						g.fillRect(x + 2, y + 2, TAILLE_CASE - 4, TAILLE_CASE - 4);
-						g.setColor(new Color(255, 60, 60, 180));
-						g.drawRect(x + 2, y + 2, TAILLE_CASE - 4, TAILLE_CASE - 4);
+						dessinerCaseInondable(g, x, y, maintenant, alpha);
 					}
 				}
 			}
@@ -163,7 +215,7 @@ public class DemineurPainter implements GamePainter {
 
 	@Override
 	public void draw(BufferedImage im) {
-		long maintenant = System.currentTimeMillis(); // MODIF : horloge des animations
+		long maintenant = System.currentTimeMillis(); // horloge des animations
 		majEtatPlots(maintenant);
 		Graphics2D crayon = (Graphics2D) im.getGraphics();
 		crayon.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -184,7 +236,7 @@ public class DemineurPainter implements GamePainter {
 
 		String infos = "Plots : " + jeu.getNbDrapeaux()
 				+ "/" + jeu.getNbMines()
-				+ "   Bombes : " + jeu.getNombreBombesRestantes()
+				+ "   Cuves : " + jeu.getNombreBombesRestantes()
 				+ "   Ecrous : " + jeu.getNbEcrousRecuperes()
 				+ "   E : Detecteur";
 
@@ -198,7 +250,7 @@ public class DemineurPainter implements GamePainter {
 				int x = c * TAILLE_CASE;
 				int y = HAUTEUR_HEADER + l * TAILLE_CASE;
 				Case case_ = jeu.getCase(l, c);
-				int decalage = l * 7 + c * 13; // MODIF : desynchronise les animations des cases
+				int decalage = l * 7 + c * 13; // desynchronise les animations des cases
 				if (case_.getDecouvert()) {int voisines = 0;
 					if (case_ instanceof CaseLibre) {
 						voisines = ((CaseLibre) case_).getNMines();
@@ -238,19 +290,18 @@ public class DemineurPainter implements GamePainter {
 
 				if (case_.getDecouvert()) {
 					if (case_ instanceof CaseMinee) {
-						dessinerFuite(crayon, x, y, maintenant, decalage); // MODIF : fuite animee
+						dessinerFuite(crayon, x, y, maintenant, decalage);
 					} else if (case_ instanceof CaseBombe) {
-                        dessinerBombe(crayon, x, y,
-                                (CaseBombe) case_, maintenant);
-                    } else if (case_ instanceof CaseLibre) {
+						dessinerCuve(crayon, x, y, (CaseBombe) case_, maintenant);
+					} else if (case_ instanceof CaseLibre) {
 						dessinerIndices(crayon, x, y, (CaseLibre) case_);
 					}
 				} else if (case_.getDrapeau()) {
-					dessinerPlot(crayon, x, y, maintenant, decalage, tempsPose[l][c]); // MODIF : plot avec gyrophare + animation de pose
+					dessinerPlot(crayon, x, y, maintenant, decalage, tempsPose[l][c]);
 				}
-				
+
 				if (case_.getDecouvert() && jeu.aEcrou(l, c)) {
-    				Ecrou.dessiner(crayon, x, y, maintenant, decalage);
+					Ecrou.dessiner(crayon, x, y, maintenant, decalage);
 				}
 				crayon.drawString(texte, x + 10, y + 21);
 				crayon.setColor(theme.entete);
@@ -263,7 +314,7 @@ public class DemineurPainter implements GamePainter {
 		}
 
 		dessinerZonesDangereuses(crayon, maintenant);
-		// MODIF : le curseur est maintenant un vrai plombier dessiné (aucune image).
+
 		// Position du joueur
         int joueurL = jeu.getJoueurLigne();
         int joueurC = jeu.getJoueurColonne();
@@ -314,7 +365,6 @@ public class DemineurPainter implements GamePainter {
 		crayon.dispose();
 	}
 
-	// MODIF : le curseur est un plombier ordinaire (voir Plombier.java), sans image
 	private void dessinerPlombier(Graphics2D g, int x, int y, long maintenant) {
 		// Cadre de selection de la case qui pulse doucement
 		int alphaCadre = 140 + (int) (80 * Math.sin(maintenant / 250.0));
@@ -323,7 +373,7 @@ public class DemineurPainter implements GamePainter {
 		Plombier.dessiner(g, x, y, maintenant);
 	}
 	
-	// MODIF : en-tete en forme de tuyau, avec de l'eau qui coule (lueurs qui defilent)
+	// en-tete en forme de tuyau, avec de l'eau qui coule (lueurs qui defilent)
 	private void dessinerTuyauEntete(Graphics2D g, long maintenant) {
 		int w = getWidth();
 		g.setColor(TUYAU_CLAIR);
@@ -351,8 +401,7 @@ public class DemineurPainter implements GamePainter {
 		g.drawRect(w - 7, 0, 6, HAUTEUR_HEADER - 1);
 	}
 
-	// MODIF : plot de chantier avec un gyrophare qui clignote
-	// MODIF : detecte les plots qui viennent d'etre poses (pour l'animation)
+	// detecte les plots qui viennent d'etre poses (pour l'animation)
 	private void majEtatPlots(long maintenant) {
 		int nl = jeu.getLignes();
 		int nc = jeu.getColonnes();
@@ -374,7 +423,7 @@ public class DemineurPainter implements GamePainter {
 
 	
 
-	// MODIF : le plot tombe du ciel, rebondit, projette une onde et des etincelles, gyrophare allume
+	// le plot tombe du ciel, rebondit, projette une onde et des etincelles, gyrophare allume
 	private void dessinerPlot(Graphics2D g, int x, int y, long maintenant, int decalage, long tPose) {
 		long ecoule = tPose > 0 ? maintenant - tPose : DUREE_POSE;
 		boolean anime = ecoule < DUREE_POSE;
@@ -440,7 +489,7 @@ public class DemineurPainter implements GamePainter {
 		g.fillOval(x + 12, y + 3, 6, 6);
 	}
 
-	// MODIF : fuite = tuyau fissure, goutte qui tombe et flaque qui pulse
+	// fuite = tuyau fissure, goutte qui tombe et flaque qui pulse
 	private void dessinerFuite(Graphics2D g, int x, int y, long maintenant, int decalage) {
 		// Flaque en bas, sa largeur varie doucement
 		double pulse = Math.sin((maintenant + decalage * 97L) / 250.0);
@@ -571,7 +620,7 @@ public class DemineurPainter implements GamePainter {
 		dessinerDecor(g, largeurEcran, hauteurEcran, xJeu, largeurJeu);
 	}
 
-	// MODIF : decor de fond dans le theme plomberie
+	// decor de fond dans le theme plomberie
 	private void dessinerDecor(Graphics2D g, int W, int H, int xJeu, int largeurJeu) {
 		long t = System.currentTimeMillis();
 		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
