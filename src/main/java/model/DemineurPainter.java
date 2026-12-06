@@ -184,7 +184,7 @@ public class DemineurPainter implements GamePainter {
 
 		String infos = "Plots : " + jeu.getNbDrapeaux()
 				+ "/" + jeu.getNbMines()
-				+ "Bombes : " + jeu.getNombreBombesRestantes()
+				+ "   Bombes : " + jeu.getNombreBombesRestantes()
 				+ "   Ecrous : " + jeu.getNbEcrousRecuperes()
 				+ "   E : Detecteur";
 
