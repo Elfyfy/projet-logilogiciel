@@ -1,4 +1,4 @@
-# Sprint 3 — Sprint Review
+# Sprint 4 — Sprint Review
 ## 1. Informations générales
 - **Projet :** Logi-logiciel
 - **Sprint :** 4
