@@ -1,8 +1,8 @@
 package model;
 
-import java.util.Random;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Random;
 
 import engine.Cmd;
 import engine.Game;
@@ -427,6 +427,12 @@ public class DemineurGame implements Game {
 	public boolean estMineDetectee(int l, int c) {return detecteurActif && minesDetectees != null && minesDetectees[l][c];}
 	public void setNiveauSeul(boolean b) { this.niveauSeul = b; }
 	public void setIsOver() {this.isOver = true;}
+	public int getNombreBombesRestantes() {
+		int res = 0;
+		for (CaseBombe bombe : bombes) {
+			if (!bombe.getBlown()) {res++;}
+		} return res;
+	}
 	
 	@Override
 	public void evolve(Cmd cmd) {
