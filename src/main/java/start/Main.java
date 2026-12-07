@@ -26,7 +26,8 @@ public class Main {
 		int[] dim = MenuPrincipal.dimensionsPourTaille(taille);
 		int nbMines = MenuPrincipal.calculerNbMines(dim[0], dim[1], niveau);
 
-		DemineurGame game = new DemineurGame(dim[0], dim[1], nbMines);
+		// MODIF : on transmet la difficulté (0 = facile, 1 = moyen, 2 = difficile)
+		DemineurGame game = new DemineurGame(dim[0], dim[1], nbMines, niveau);
 		game.setNiveauSeul(true);
 		DemineurPainter painter = new DemineurPainter(game, Theme.pour(niveau));
 		SoundManager.playMusic("jeu.wav");
@@ -45,7 +46,8 @@ public class Main {
 			int[] dim = MenuPrincipal.dimensionsPourTaille(taille);
 			int nbMines = MenuPrincipal.calculerNbMines(dim[0], dim[1], niveau);
 
-			DemineurGame game = new DemineurGame(dim[0], dim[1], nbMines);
+			// MODIF : on transmet la difficulté (0 = facile, 1 = moyen, 2 = difficile)
+			DemineurGame game = new DemineurGame(dim[0], dim[1], nbMines, niveau);
 			game.setNiveauSuivantPossible(true);
 			DemineurPainter painter = new DemineurPainter(game, Theme.pour(niveau));
 			painter.setDernierNiveau(dernier);

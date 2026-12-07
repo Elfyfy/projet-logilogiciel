@@ -10,6 +10,9 @@ import engine.SoundManager;
 
 public class DemineurGame implements Game {
 
+	private int niveau;
+	private static final int[] CASES_PAR_ZONE = {7, 15, 30};
+	private static final int[] RAYON_ZONE     = {2, 3, 4};
 	private int lignes;
 	private int colonnes;
 	private Case[][] grille;
@@ -19,7 +22,7 @@ public class DemineurGame implements Game {
 	private int joueurColonne;
 	private int nbMines;
 	private static final int NB_ECROUS = 10;
-	private static final int NB_BOMBES = 3;
+	private static final double RATIO_BOMBES = 0.40;
 	private static final int MAX_ESSAIS = 2000;
 	private boolean[][] ecrous;
 	private int nbEcrousRecuperes = 0;
@@ -102,9 +105,14 @@ public class DemineurGame implements Game {
 		}
 	}
 	public DemineurGame(int lignes, int colonnes, int nbMines) {
+		this(lignes, colonnes, nbMines, 0);
+	}
+
+	public DemineurGame(int lignes, int colonnes, int nbMines, int niveau) {
 		this.lignes = lignes;
 		this.colonnes = colonnes;
 		this.nbMines = nbMines;
+		this.niveau = Math.max(0, Math.min(2, niveau));
 		initialiser();
 	}
 	
@@ -118,7 +126,8 @@ public class DemineurGame implements Game {
 			}
 		}
 		Collections.shuffle(positions);
-		int nombre = Math.min(NB_BOMBES, positions.size());
+		int nombreVoulu = Math.max(1, (int) Math.round(nbMines * RATIO_BOMBES));
+		int nombre = Math.min(nombreVoulu, positions.size());
 		bombes = new CaseBombe[nombre];
 		int[][] zoneCroix = creerZoneAleatoire();
 		for (int i = 0; i < nombre; i++) {
@@ -275,16 +284,17 @@ public class DemineurGame implements Game {
 	}
 
 	private int[][] creerZoneAleatoire() {
+		int rayon = RAYON_ZONE[niveau];
 		ArrayList<int[]> positions = new ArrayList<>();
-		for (int dl = -2; dl <= 2; dl++) {
-			for (int dc = -2; dc <= 2; dc++) {
-				if (dl * dl + dc * dc <= 4) {
+		for (int dl = -rayon; dl <= rayon; dl++) {
+			for (int dc = -rayon; dc <= rayon; dc++) {
+				if (dl * dl + dc * dc <= rayon * rayon) {
 					positions.add(new int[]{dl, dc});
 				}
 			}
 		}
 		Collections.shuffle(positions);
-		int nombre = 7;
+		int nombre = Math.min(CASES_PAR_ZONE[niveau], positions.size());
 		int[][] zone = new int[nombre][2];
 		for (int i = 0; i < nombre; i++) {
 			zone[i] = positions.get(i);
