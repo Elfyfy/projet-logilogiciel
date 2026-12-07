@@ -196,6 +196,7 @@ public class DemineurGame implements Game {
 		this.niveauSuivant = false;
 		this.ecrous = new boolean[lignes][colonnes];
 		this.nbEcrousRecuperes = 0;
+		this.bombesModoActivees = false;
 
 		placerMines(nbMines, joueurLigne, joueurColonne);//pt de départ du joueur.euse
 		creerCasesLibres();

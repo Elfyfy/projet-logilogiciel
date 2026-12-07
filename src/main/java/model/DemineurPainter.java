@@ -1,6 +1,5 @@
 package model;
 
-import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -277,24 +276,8 @@ public class DemineurPainter implements GamePainter {
         int xCurseur = curseurC * TAILLE_CASE;
         int yCurseur = HAUTEUR_HEADER + curseurL * TAILLE_CASE;
 
-        // Vérifier si le joueur se trouve sur un plot
-        Case caseJoueur = jeu.getCase(joueurL, joueurC);
-        boolean surPlot = !caseJoueur.getDecouvert() && caseJoueur.getDrapeau();
-
-        // Dessiner le plombier
-        if (surPlot) {
-            crayon.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.45f));
-        }
 
         dessinerPlombier(crayon, xJoueur, yJoueur, maintenant);
-
-        crayon.setComposite(AlphaComposite.SrcOver);
-
-        // Redessiner le plot par-dessus le plombier si nécessaire
-        if (surPlot) {
-            dessinerPlot(crayon, xJoueur, yJoueur, maintenant,
-                    joueurL * 7 + joueurC * 13, tempsPose[joueurL][joueurC]);
-        }
 
         // Dessiner le cadre jaune autour du curseur
         crayon.setColor(Color.YELLOW);
