@@ -79,7 +79,7 @@ public class MenuPrincipal extends JDialog {
 	private Image fond;
 
 	private MenuPrincipal(MenuPrincipal precedent) {
-		super((Frame) null, "Démineur", true);
+		super((Frame) null, "Léo brosse", true);
 
 		if (precedent != null) {
 			this.ecran = precedent.ecran;
@@ -89,7 +89,7 @@ public class MenuPrincipal extends JDialog {
 			this.pleinEcran = precedent.pleinEcran;
 		}
 
-		URL url = MenuPrincipal.class.getResource("/images/menu_fond.png");
+		URL url = MenuPrincipal.class.getResource("/images/menu_fond_plomberie.png");
 		if (url != null) fond = new ImageIcon(url).getImage();
 
 		JPanel panneau = new JPanel() {
@@ -378,7 +378,7 @@ public class MenuPrincipal extends JDialog {
 
 		g.setFont(new Font("SansSerif", Font.BOLD, h / 10));
 		g.setColor(Color.WHITE);
-		texteCentre(g, "DÉMINEUR", w, h / 5);
+		texteCentre(g, "Léo brosse", w, h / 5);
 
 		String[] textes = boutons();
 		boolean colonnes = ecran == COMMANDES;
